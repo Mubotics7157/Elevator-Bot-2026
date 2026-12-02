@@ -11,22 +11,16 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.RobotState;
-import frc.robot.lib.rebuilt.FieldLocation;
 import frc.robot.subsystems.drive.DriveConstants;
 import frc.robot.subsystems.drive.DriveSubsystem;
-import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 
-/**
- * Simplified pathfinding command for 2026 Rebuilt game. Pathfinds to a target FieldLocation using
- * the PathPlanner pathfinding system.
- */
+/** Pathfinds to a supplied field pose using the PathPlanner pathfinding system. */
 public class PathfindingAutoAlignCommand extends Command {
     private final RobotState robotState;
-    private final Supplier<FieldLocation> locationSupplier;
-    private final BooleanSupplier isRedAlliance;
+    private final Supplier<Pose2d> targetPoseSupplier;
     private final DoubleSupplier throttleSupplier;
     private final DoubleSupplier strafeSupplier;
 
@@ -36,7 +30,7 @@ public class PathfindingAutoAlignCommand extends Command {
     private static final double kPathfindYAccelScalingFactor = 0.4;
     private static final double kPathfindAngularScalingFactor = 0.8;
 
-    /** Path constraints for pathfinding. Public for use by ModularAutoBuilder warmup. */
+    /** Path constraints shared by pathfinding commands and their warmup routines. */
     public static final PathConstraints pathfindConstraints =
             new PathConstraints(
                     DriveConstants.kDriveMaxSpeed * kPathfindSpeedScalingFactor,
@@ -57,15 +51,13 @@ public class PathfindingAutoAlignCommand extends Command {
      *
      * @param driveSubsystem the drive subsystem
      * @param robotState the robot state
-     * @param locationSupplier supplier for the target field location
-     * @param isRedAlliance supplier for alliance color
+     * @param targetPoseSupplier supplier for the target field pose
      */
     public PathfindingAutoAlignCommand(
             DriveSubsystem driveSubsystem,
             RobotState robotState,
-            Supplier<FieldLocation> locationSupplier,
-            BooleanSupplier isRedAlliance) {
-        this(driveSubsystem, robotState, locationSupplier, isRedAlliance, () -> 0.0, () -> 0.0);
+            Supplier<Pose2d> targetPoseSupplier) {
+        this(driveSubsystem, robotState, targetPoseSupplier, () -> 0.0, () -> 0.0);
     }
 
     /**
@@ -73,36 +65,32 @@ public class PathfindingAutoAlignCommand extends Command {
      *
      * @param driveSubsystem the drive subsystem
      * @param robotState the robot state
-     * @param locationSupplier supplier for the target field location
-     * @param isRedAlliance supplier for alliance color
+     * @param targetPoseSupplier supplier for the target field pose
      * @param throttleSupplier supplier for driver throttle input (for driver override cancellation)
      * @param strafeSupplier supplier for driver strafe input (for driver override cancellation)
      */
     public PathfindingAutoAlignCommand(
             DriveSubsystem driveSubsystem,
             RobotState robotState,
-            Supplier<FieldLocation> locationSupplier,
-            BooleanSupplier isRedAlliance,
+            Supplier<Pose2d> targetPoseSupplier,
             DoubleSupplier throttleSupplier,
             DoubleSupplier strafeSupplier) {
         this.robotState = robotState;
-        this.locationSupplier = locationSupplier;
-        this.isRedAlliance = isRedAlliance;
+        this.targetPoseSupplier = targetPoseSupplier;
         this.throttleSupplier = throttleSupplier;
         this.strafeSupplier = strafeSupplier;
         addRequirements(driveSubsystem);
     }
 
     private Pose2d getTargetPose() {
-        FieldLocation location = locationSupplier.get();
-        return location.getPose(isRedAlliance.getAsBoolean());
+        return targetPoseSupplier.get();
     }
 
     @Override
     public void initialize() {
         Logger.recordOutput(
                 "PathfindingAutoAlignCommand/Initialize", "Starting auto-align command");
-        Logger.recordOutput("AutoScore/StartTime", Timer.getFPGATimestamp());
+        Logger.recordOutput("Pathfinding/StartTime", Timer.getFPGATimestamp());
 
         Pose2d targetPose = getTargetPose();
         Logger.recordOutput("PathfindingAutoAlignCommand/TargetPose", targetPose);

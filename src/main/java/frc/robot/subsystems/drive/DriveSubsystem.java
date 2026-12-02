@@ -50,18 +50,18 @@ public class DriveSubsystem extends SubsystemBase {
             Math.max(
                     Math.max(
                             Math.hypot(
-                                    CompTunerConstants.FrontLeft.LocationX,
-                                    CompTunerConstants.FrontLeft.LocationY),
+                                    TunerConstants.FrontLeft.LocationX,
+                                    TunerConstants.FrontLeft.LocationY),
                             Math.hypot(
-                                    CompTunerConstants.FrontRight.LocationX,
-                                    CompTunerConstants.FrontRight.LocationY)),
+                                    TunerConstants.FrontRight.LocationX,
+                                    TunerConstants.FrontRight.LocationY)),
                     Math.max(
                             Math.hypot(
-                                    CompTunerConstants.BackLeft.LocationX,
-                                    CompTunerConstants.BackLeft.LocationY),
+                                    TunerConstants.BackLeft.LocationX,
+                                    TunerConstants.BackLeft.LocationY),
                             Math.hypot(
-                                    CompTunerConstants.BackRight.LocationX,
-                                    CompTunerConstants.BackRight.LocationY)));
+                                    TunerConstants.BackRight.LocationX,
+                                    TunerConstants.BackRight.LocationY)));
 
     private final DriveIO io;
 
@@ -381,7 +381,7 @@ public class DriveSubsystem extends SubsystemBase {
     /** Get wheel positions in radians for wheel radius characterization. */
     public double[] getWheelRadiusCharacterizationPositions() {
         double[] values = new double[4];
-        double wheelRadius = CompTunerConstants.FrontLeft.WheelRadius;
+        double wheelRadius = TunerConstants.FrontLeft.WheelRadius;
         for (int i = 0; i < 4 && i < inputs.modulePositions.length; i++) {
             values[i] = inputs.modulePositions[i].distanceMeters / wheelRadius;
         }
@@ -391,7 +391,7 @@ public class DriveSubsystem extends SubsystemBase {
     /** Get average wheel velocity in rad/s for feedforward characterization. */
     public double getFFCharacterizationVelocity() {
         double output = 0.0;
-        double wheelRadius = CompTunerConstants.FrontLeft.WheelRadius;
+        double wheelRadius = TunerConstants.FrontLeft.WheelRadius;
         for (int i = 0; i < 4 && i < inputs.moduleStates.length; i++) {
             output += inputs.moduleStates[i].speedMetersPerSecond / wheelRadius / 4.0;
         }

@@ -1,11 +1,6 @@
 # Tuning Guides
 
-Subsystem guides:
-- `drive.md`
-- `intake.md`
-- `spindexer.md`
-- `shooter-turret.md`
-- `shooter-hood.md`
-- `shooter-flywheel.md`
-- `vision.md`
-- `superstructure.md`
+- `drive.md` covers drivetrain characterization and path tracking.
+- `vision.md` covers camera transforms and pose-estimate checks.
+
+Update the example hardware, geometry, and field values in the source constants before tuning.

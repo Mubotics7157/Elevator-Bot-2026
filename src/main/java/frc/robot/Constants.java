@@ -1,10 +1,5 @@
 package frc.robot;
 
-import edu.wpi.first.math.util.Units;
-import java.net.NetworkInterface;
-import java.net.SocketException;
-import java.util.Enumeration;
-
 public class Constants {
     /** Set to true when running without HAL (e.g., unit tests). */
     public static boolean disableHAL = false;
@@ -23,26 +18,19 @@ public class Constants {
     public static final SimControllerType kSimControllerType = SimControllerType.XBOX;
 
     // Controls
-    public static final boolean kForceDriveGamepad = true;
     public static final int kDriveGamepadPort = 0;
-    public static final int kOperatorControllerPort = 1;
     public static final double kSteerJoystickDeadband = 0.05;
 
     // Simulation
     public static final boolean useMapleSim = true;
 
-    // Robot physical constants
-    public static final double kRobotWidth = Units.inchesToMeters(32.0);
+    // Example chassis values. Replace with measurements and motor configuration for the new robot.
     public static final double kRobotMassKg = 58.967;
     public static final double kRobotMomentOfInertia = 5.3276; // kg * m^2
     public static final double kCOGHeightMeters = 0.2;
     public static final double kBumperLengthInches = 30.75;
     public static final double kBumperWidthInches = 37.75;
     public static final int kDriveMotorCount = 1;
-
-    // Bot identity
-    public static final String kPracticeBotMacAddress = "00:80:2F:33:BF:BB";
-    public static final boolean kIsPracticeBot = hasMacAddress(kPracticeBotMacAddress);
 
     public static final class AutoConstants {
         // Choreo trajectory following PID gains
@@ -56,29 +44,5 @@ public class Constants {
         public static final double kPCTEController = 6.0;
 
         public static final double kMaxEndPathVelocity = 2.0; // m/s
-    }
-
-    public static boolean hasMacAddress(final String macAddress) {
-        try {
-            Enumeration<NetworkInterface> nwInterface = NetworkInterface.getNetworkInterfaces();
-            while (nwInterface.hasMoreElements()) {
-                NetworkInterface nis = nwInterface.nextElement();
-                if (nis == null) continue;
-                byte[] mac = nis.getHardwareAddress();
-                if (mac == null) continue;
-
-                StringBuilder deviceMac = new StringBuilder();
-                for (int i = 0; i < mac.length; i++) {
-                    deviceMac.append(
-                            String.format("%02X%s", mac[i], (i < mac.length - 1) ? ":" : ""));
-                }
-                if (macAddress.equals(deviceMac.toString())) {
-                    return true;
-                }
-            }
-        } catch (SocketException ignored) {
-            // Ignore and assume not the practice bot.
-        }
-        return false;
     }
 }

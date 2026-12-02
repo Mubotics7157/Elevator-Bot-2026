@@ -19,8 +19,7 @@ import java.util.List;
 import org.littletonrobotics.junction.Logger;
 
 /**
- * Calibration command that determines the true horizontal (X, Y) offsets of both Limelight cameras
- * from the robot center by spinning in place while cameras observe AprilTags.
+ * Estimates camera transforms by spinning in place while two cameras observe AprilTags.
  *
  * <p>The algorithm works as follows:
  *
@@ -37,7 +36,7 @@ import org.littletonrobotics.junction.Logger;
  *
  * <p>Pitch and roll are assumed to be known and fixed (from mechanical design).
  */
-public class LimelightCalibrationCommand extends Command {
+public class VisionCalibrationCommand extends Command {
     private static final double SPIN_VELOCITY_RAD_PER_SEC = 1; // Slow spin for accurate data
     private static final double RAMP_RATE = 0.3; // rad/s^2
     private static final int MIN_SAMPLES_PER_CAMERA = 25; // Minimum samples per camera
@@ -72,7 +71,7 @@ public class LimelightCalibrationCommand extends Command {
     /** Sample from a single camera, paired with odometry pose at the same instant. */
     private record CameraSample(Pose2d cameraPose, Pose2d odometryPose) {}
 
-    public LimelightCalibrationCommand(
+    public VisionCalibrationCommand(
             DriveSubsystem drive, VisionIO visionIO, RobotState robotState) {
         this.drive = drive;
         this.visionIO = visionIO;
@@ -88,7 +87,7 @@ public class LimelightCalibrationCommand extends Command {
         timer.restart();
         lastSampleTime = 0;
 
-        System.out.println("********** Limelight Calibration Started **********");
+        System.out.println("********** Vision Calibration Started **********");
         System.out.println("Spinning robot to collect vision data from cameras.");
         System.out.println("Each camera is calibrated independently against odometry.");
         System.out.println(
@@ -98,7 +97,7 @@ public class LimelightCalibrationCommand extends Command {
         System.out.println();
         System.out.println("Current configured offsets:");
         System.out.println(
-                "  Camera A (BL): Forward="
+                "  Camera A: Forward="
                         + currentAForward
                         + "m, Side="
                         + currentASide
@@ -108,7 +107,7 @@ public class LimelightCalibrationCommand extends Command {
                         + Units.radiansToDegrees(currentAYawRad)
                         + "deg");
         System.out.println(
-                "  Camera B (BR): Forward="
+                "  Camera B: Forward="
                         + currentBForward
                         + "m, Side="
                         + currentBSide
@@ -263,8 +262,7 @@ public class LimelightCalibrationCommand extends Command {
             initialErrorA = resultA.initialError;
             finalErrorA = resultA.finalError;
 
-            System.out.println(
-                    "\n--- Camera A (Back-Left: " + VisionConstants.kLimelightATableName + ") ---");
+            System.out.println("\n--- Camera A (" + VisionConstants.kLimelightATableName + ") ---");
             System.out.println("  Samples collected: " + samplesA.size());
             System.out.println("  Initial mean error: " + formatter.format(initialErrorA) + " m");
             System.out.println("  Final mean error:   " + formatter.format(finalErrorA) + " m");
@@ -315,10 +313,7 @@ public class LimelightCalibrationCommand extends Command {
             initialErrorB = resultB.initialError;
             finalErrorB = resultB.finalError;
 
-            System.out.println(
-                    "\n--- Camera B (Back-Right: "
-                            + VisionConstants.kLimelightBTableName
-                            + ") ---");
+            System.out.println("\n--- Camera B (" + VisionConstants.kLimelightBTableName + ") ---");
             System.out.println("  Samples collected: " + samplesB.size());
             System.out.println("  Initial mean error: " + formatter.format(initialErrorB) + " m");
             System.out.println("  Final mean error:   " + formatter.format(finalErrorB) + " m");

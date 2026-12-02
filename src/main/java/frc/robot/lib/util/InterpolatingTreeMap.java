@@ -5,7 +5,7 @@ import java.util.TreeMap;
 
 /**
  * A TreeMap-based lookup table that performs linear interpolation between data points. Commonly
- * used for shooter tuning to interpolate flywheel velocities and hood angles based on distance.
+ * used to map a measured or commanded input to an interpolated output.
  */
 public class InterpolatingTreeMap {
     private final TreeMap<Double, Double> map = new TreeMap<>();
@@ -17,7 +17,7 @@ public class InterpolatingTreeMap {
      * Adds a data point to the map.
      *
      * @param key The key (e.g., distance in meters)
-     * @param value The value (e.g., flywheel RPM or hood angle)
+     * @param value the value associated with the key
      * @return This map for method chaining
      */
     public InterpolatingTreeMap put(double key, double value) {

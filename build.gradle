@@ -168,7 +168,7 @@ tasks.withType(JavaCompile) {
 // Sync AScope robot config cameras with VisionConstants.java
 task generateAscopeConfig {
     def visionConstantsFile = file('src/main/java/frc/robot/subsystems/vision/VisionConstants.java')
-    def configFile = file('ascopeAssets/Robot_Splitstream/config.json')
+    def configFile = file('ascopeAssets/Robot/config.json')
 
     inputs.file visionConstantsFile
     outputs.file configFile
@@ -218,7 +218,10 @@ task generateAscopeConfig {
             return rots
         }
 
-        def config = new groovy.json.JsonSlurper().parse(configFile)
+        configFile.parentFile.mkdirs()
+        def config = configFile.exists()
+                ? new groovy.json.JsonSlurper().parse(configFile)
+                : [name: 'Robot', source: '', components: [], cameras: []]
 
         config.cameras = [
             [

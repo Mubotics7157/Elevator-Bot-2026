@@ -9,7 +9,6 @@ import com.pathplanner.lib.commands.PathfindingCommand;
 import com.team254.lib.pathplanner.pathfinding.Pathfinding;
 import com.team254.lib.pathplanner.trajectory.PathPlannerTrajectory;
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.RobotController;
@@ -19,11 +18,8 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
-import frc.robot.util.Elastic;
-import frc.robot.util.HubShiftUtil;
 import frc.robot.util.LoggedTracer;
 import java.util.Optional;
-import org.ironmaple.simulation.SimulatedArena;
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
@@ -81,13 +77,9 @@ public class Robot extends LoggedRobot {
         robotContainer = new RobotContainer();
 
         if (RobotBase.isSimulation()) {
-            robotContainer.getDriveSubsystem().resetOdometry(new Pose2d(3, 3, new Rotation2d()));
-            if (Constants.useMapleSim) {
-                SimulatedArena.getInstance().resetFieldForAuto();
-            }
+            robotContainer.getDriveSubsystem().resetOdometry(new Pose2d());
         }
 
-        Elastic.sendLayout();
         SmartDashboard.putData("Command Scheduler", CommandScheduler.getInstance());
         SignalLogger.enableAutoLogging(false);
 
@@ -111,22 +103,12 @@ public class Robot extends LoggedRobot {
 
         initializeHeadingOnce();
 
-        if (RobotBase.isSimulation() && robotContainer.getGamePieceSimulation() != null) {
-            robotContainer.getGamePieceSimulation().update();
-        }
-
-        if (RobotBase.isSimulation() && robotContainer.getOpponentRobotSimulation() != null) {
-            // robotContainer.getOpponentRobotSimulation().update();
-        }
         LoggedTracer.record("Simulation");
 
         robotContainer.getRobotState().updateLogger();
-        robotContainer.getRobotState().updateViz();
         LoggedTracer.record("RobotState");
 
         robotContainer.getDashboard().update();
-        Logger.recordOutput("HubShift/Official", HubShiftUtil.getOfficialShiftInfo().toString());
-        Logger.recordOutput("HubShift/Shifted", HubShiftUtil.getShiftedShiftInfo().toString());
         LoggedTracer.record("Dashboard");
 
         if (realtimePriorityActive) {
@@ -187,10 +169,7 @@ public class Robot extends LoggedRobot {
                 autonomousCommand != null ? autonomousCommand.getName() : "null");
 
         // Log the auto starting pose for dashboard consumers without changing teleop heading.
-        Optional<Pose2d> startingPose =
-                robotContainer
-                        .getAutoModeSelector()
-                        .getModularStartPose(() -> robotContainer.getRobotState().isRedAlliance());
+        Optional<Pose2d> startingPose = robotContainer.getAutoModeSelector().getStartingPose();
         if (startingPose.isPresent()) {
             Logger.recordOutput("Auto/StartingPose", startingPose.get());
         }
@@ -203,10 +182,7 @@ public class Robot extends LoggedRobot {
         robotContainer.getRobotState().setAutoStartTime(Timer.getFPGATimestamp());
 
         // Reset odometry one final time to the auto starting pose
-        Optional<Pose2d> startingPose =
-                robotContainer
-                        .getAutoModeSelector()
-                        .getModularStartPose(() -> robotContainer.getRobotState().isRedAlliance());
+        Optional<Pose2d> startingPose = robotContainer.getAutoModeSelector().getStartingPose();
         startingPose.ifPresent(robotContainer.getDriveSubsystem()::resetOdometry);
 
         // The command was pre-built during disabledPeriodic — just schedule it
@@ -218,9 +194,6 @@ public class Robot extends LoggedRobot {
     @Override
     public void teleopInit() {
         autonomousCommand.cancel();
-        // Revert auto's forced dumb mode so teleop starts with normal tolerance gating.
-        robotContainer.getSuperstructure().setDumbModeEnabled(false);
-        HubShiftUtil.initialize();
     }
 
     @Override

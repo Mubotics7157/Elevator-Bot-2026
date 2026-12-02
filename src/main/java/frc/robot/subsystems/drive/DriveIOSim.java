@@ -74,10 +74,10 @@ public class DriveIOSim extends DriveIOHardware {
                             getModuleLocations(),
                             getPigeon2(),
                             getModules(),
-                            CompTunerConstants.FrontLeft,
-                            CompTunerConstants.FrontRight,
-                            CompTunerConstants.BackLeft,
-                            CompTunerConstants.BackRight);
+                            TunerConstants.FrontLeft,
+                            TunerConstants.FrontRight,
+                            TunerConstants.BackLeft,
+                            TunerConstants.BackRight);
             simNotifier = new Notifier(mapleSimSwerveDrivetrain::update);
         } else {
             lastSimTime = Utils.getCurrentTimeSeconds();

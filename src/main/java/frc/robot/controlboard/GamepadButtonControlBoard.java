@@ -1,14 +1,14 @@
 package frc.robot.controlboard;
 
-import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Constants;
 import frc.robot.Robot;
 import frc.robot.lib.util.CommandSimXboxController;
 
+/** Secondary, mechanism-independent driver controls. */
 public class GamepadButtonControlBoard implements IButtonControlBoard {
-    private static GamepadButtonControlBoard instance = null;
+    private static GamepadButtonControlBoard instance;
 
     public static GamepadButtonControlBoard getInstance() {
         if (instance == null) {
@@ -19,47 +19,16 @@ public class GamepadButtonControlBoard implements IButtonControlBoard {
 
     private final CommandXboxController controller;
 
-    @SuppressWarnings("unused")
     private GamepadButtonControlBoard() {
-        if (Constants.kForceDriveGamepad
-                || DriverStation.getJoystickIsXbox(Constants.kDriveGamepadPort)) {
-            if (Robot.isSimulation()) {
-                controller = new CommandSimXboxController(Constants.kDriveGamepadPort);
-            } else {
-                controller = new CommandXboxController(Constants.kDriveGamepadPort);
-            }
+        if (Robot.isSimulation()) {
+            controller = new CommandSimXboxController(Constants.kDriveGamepadPort);
         } else {
-            controller = new CommandXboxController(Constants.kOperatorControllerPort);
+            controller = new CommandXboxController(Constants.kDriveGamepadPort);
         }
     }
 
     @Override
     public Trigger getWantToXWheels() {
         return controller.start().and(controller.back().negate());
-    }
-
-    @Override
-    public Trigger getWantToAutoAlign() {
-        return controller.start();
-    }
-
-    @Override
-    public Trigger getOffsetFlywheelIncrease() {
-        return controller.x().and(controller.povUp());
-    }
-
-    @Override
-    public Trigger getOffsetFlywheelDecrease() {
-        return controller.x().and(controller.povDown());
-    }
-
-    @Override
-    public Trigger getOffsetHoodIncrease() {
-        return controller.y().and(controller.povUp());
-    }
-
-    @Override
-    public Trigger getOffsetHoodDecrease() {
-        return controller.y().and(controller.povDown());
     }
 }

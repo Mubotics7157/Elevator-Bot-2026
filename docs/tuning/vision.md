@@ -1,23 +1,18 @@
 # Vision Tuning Guide
 
-## Scope
-- `VisionSubsystem` + robot-state pose fusion
+## Configure camera transforms
 
-## Preflight
-1. Complete drive and turret direction/inversion validation first.
-2. Verify camera mounting orientation (pitch/yaw/roll signs) against the software transforms.
-3. Verify camera-to-robot translation measurements and unit consistency.
+1. Set each camera's NetworkTables name in `VisionConstants`.
+2. Measure the camera position relative to the robot center, in meters.
+3. Set camera yaw, pitch, and roll to match its installed orientation.
+4. Confirm the real and PhotonVision simulation implementations use the same transforms.
 
-## Characterization
-No direct feedforward characterization routine applies.
+## Check pose estimates
 
-## Recommended Order
-1. Verify camera extrinsics and mounting measurements.
-2. Validate tag detection consistency across field zones.
-3. Tune fusion acceptance thresholds to reject outliers.
-4. Validate autonomous start pose convergence before movement.
+1. Place the robot at a known field pose with several AprilTags visible.
+2. Compare each camera's reported pose and timestamp with drivetrain odometry.
+3. Check single-tag and multi-tag estimates at different distances and viewing angles.
+4. Tune ambiguity, tag-area, and standard-deviation thresholds only after the transforms are correct.
+5. Review `Vision` and `RobotState` AdvantageKit logs to confirm accepted measurements are fused.
 
-## Validation Checks
-- Pose estimate is stable when robot is stationary.
-- No large jumps when crossing tag visibility boundaries.
-- Fused pose tracks odometry without long-term drift spikes.
+Use the AprilTag layout for the field being played. Incorrect layouts or camera transforms can make an otherwise valid estimate appear inaccurate.

@@ -1,32 +1,25 @@
 package frc.robot;
 
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.geometry.Twist2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.RobotBase;
 import frc.robot.lib.util.ConcurrentTimeInterpolatableBuffer;
-import frc.robot.lib.util.FieldConstants;
 import frc.robot.lib.util.MathHelpers;
-import frc.robot.lib.zones.FieldZones;
 import frc.robot.subsystems.vision.VisionFieldPoseEstimate;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import org.littletonrobotics.junction.Logger;
 
 /** Tracks robot state including pose, velocities, and vision measurements. */
 public class RobotState {
     public static final double LOOKBACK_TIME = 1.0;
-    private static final int ZONE_DEBUG_LOG_DIVISOR = 5; // 10Hz
 
     private final Consumer<VisionFieldPoseEstimate> visionEstimateConsumer;
 
@@ -52,7 +45,6 @@ public class RobotState {
             new AtomicReference<>(new ChassisSpeeds());
 
     private final AtomicInteger iteration = new AtomicInteger(0);
-    private int zoneDebugLogCounter = 0;
 
     private double lastUsedMegatagTimestamp = 0.0;
     private Pose2d lastUsedMegatagPose = Pose2d.kZero;
@@ -79,47 +71,6 @@ public class RobotState {
 
     private Optional<Pose2d> trajectoryTargetPose = Optional.empty();
     private Optional<Pose2d> trajectoryCurrentPose = Optional.empty();
-
-    // ==================== Mechanism State for 3D Visualization ====================
-    // Subsystems push their positions here; updateViz() reads them to build ComponentsPoseArray.
-    private double intakeArmPositionRad = 0.0;
-    private double leftTurretPositionRad = 0.0;
-    private double leftHoodPositionRad = 0.0;
-    private double rightTurretPositionRad = 0.0;
-    private double rightHoodPositionRad = 0.0;
-
-    // Zone state tracking for logging
-    private BooleanSupplier inTrenchZoneSupplier = () -> false;
-
-    // Zeroed component positions from config.json (negated to compensate for AdvantageScope
-    // model offsets). Order: 0=Intake, 1=Right Turret, 2=Right Hood, 3=Left Turret, 4=Left Hood
-    private static final Translation3d INTAKE_ZEROED_POS = new Translation3d(0.187, 0.0, 0.4);
-    private static final Translation3d LEFT_TURRET_ZEROED_POS =
-            new Translation3d(-0.11, 0.2, 0.364);
-    private static final Translation3d LEFT_HOOD_ZEROED_POS = new Translation3d(-0.241, 0.2, 0.421);
-    private static final Translation3d RIGHT_TURRET_ZEROED_POS =
-            new Translation3d(-0.11, -0.2, 0.364);
-    private static final Translation3d RIGHT_HOOD_ZEROED_POS =
-            new Translation3d(-0.241, -0.2, 0.421);
-
-    // Offset from turret pivot to hood pivot (same magnitude for both sides).
-    // When the turret yaws, this offset is rotated so the hood orbits the turret pivot.
-    private static final Translation3d LEFT_TURRET_TO_HOOD =
-            LEFT_HOOD_ZEROED_POS.minus(LEFT_TURRET_ZEROED_POS);
-    private static final Translation3d RIGHT_TURRET_TO_HOOD =
-            RIGHT_HOOD_ZEROED_POS.minus(RIGHT_TURRET_ZEROED_POS);
-
-    // Turret positions are reported in an aim-forward control frame, so no extra yaw offset is
-    // applied in visualization.
-    private static final double TURRET_YAW_OFFSET = 0.0;
-    // Additional hood yaw visualization offset (radians).
-    private static final double HOOD_YAW_OFFSET = 0.0;
-    // Turret frame was flipped 180 deg in AScope; apply same flip to hood orbit offset.
-    private static final double HOOD_ORBIT_OFFSET = Math.PI;
-
-    // Component Pose3d fields (indices match config.json model order).
-    // model_0: Intake, model_1: Right Turret, model_2: Right Hood,
-    // model_3: Left Turret, model_4: Left Hood
 
     private final AtomicReference<Optional<Integer>> exclusiveTag =
             new AtomicReference<>(Optional.empty());
@@ -360,122 +311,6 @@ public class RobotState {
         Logger.recordOutput(
                 "RobotState/FusedChassisSpeedFieldFrame",
                 getLatestFusedFieldRelativeChassisSpeed());
-
-        // Log zone states
-        Logger.recordOutput("RobotState/InTrenchZone", inTrenchZoneSupplier.getAsBoolean());
-
-        // Log zone debug info for visualization
-        var latestPose = getLatestFieldToRobot();
-        if (latestPose != null
-                && latestPose.getValue() != null
-                && (++zoneDebugLogCounter % ZONE_DEBUG_LOG_DIVISOR == 0)) {
-            FieldZones.logZoneDebugInfo(latestPose.getValue().getTranslation());
-        }
-    }
-
-    // ==================== Mechanism State Setters ====================
-
-    public void setIntakeArmPosition(double positionRad) {
-        this.intakeArmPositionRad = positionRad;
-    }
-
-    public void setLeftTurretPosition(double positionRad) {
-        this.leftTurretPositionRad = positionRad;
-    }
-
-    public void setLeftHoodPosition(double positionRad) {
-        this.leftHoodPositionRad = positionRad;
-    }
-
-    public void setRightTurretPosition(double positionRad) {
-        this.rightTurretPositionRad = positionRad;
-    }
-
-    public void setRightHoodPosition(double positionRad) {
-        this.rightHoodPositionRad = positionRad;
-    }
-
-    // ==================== Zone State ====================
-
-    /**
-     * Sets the supplier for determining if the robot is in a trench zone. Used for logging in
-     * AdvantageScope.
-     *
-     * @param supplier A BooleanSupplier that returns true when in a trench zone
-     */
-    public void setInTrenchZoneSupplier(BooleanSupplier supplier) {
-        this.inTrenchZoneSupplier = supplier;
-    }
-
-    /**
-     * Checks if the robot is currently in a trench zone.
-     *
-     * @return True if in a trench zone
-     */
-    public boolean isInTrenchZone() {
-        return inTrenchZoneSupplier.getAsBoolean();
-    }
-
-    // ==================== 3D Visualization ====================
-
-    /**
-     * Updates 3D component poses for AdvantageScope visualization. Array indices map to config.json
-     * model order:
-     *
-     * <ul>
-     *   <li>0: Intake (arm pitch)
-     *   <li>1: Right Turret (yaw) — config.json -Y mesh
-     *   <li>2: Right Hood (turret yaw + hood pitch) — config.json -Y mesh
-     *   <li>3: Left Turret (yaw) — config.json +Y mesh
-     *   <li>4: Left Hood (turret yaw + hood pitch) — config.json +Y mesh
-     * </ul>
-     *
-     * <p>Called once per loop from Robot.robotPeriodic().
-     */
-    public void updateViz() {
-        // Turret yaw is already in the control frame used across shooter code.
-        double leftVizYaw = leftTurretPositionRad + TURRET_YAW_OFFSET;
-        double rightVizYaw = rightTurretPositionRad + TURRET_YAW_OFFSET;
-        double leftHoodYaw = leftVizYaw + HOOD_YAW_OFFSET;
-        double rightHoodYaw = rightVizYaw + HOOD_YAW_OFFSET;
-
-        // model_0: Intake arm pivots in pitch
-        Pose3d intakePose3d =
-                new Pose3d(INTAKE_ZEROED_POS, new Rotation3d(0.0, intakeArmPositionRad, 0.0));
-
-        // model_1: Right turret rotates in yaw
-        Pose3d rightTurretPose3d =
-                new Pose3d(RIGHT_TURRET_ZEROED_POS, new Rotation3d(0.0, 0.0, rightVizYaw));
-
-        // model_2: Right hood orbits the right turret pivot, then pitches
-        Pose3d rightHoodPose3d =
-                new Pose3d(
-                        RIGHT_TURRET_ZEROED_POS.plus(
-                                RIGHT_TURRET_TO_HOOD.rotateBy(
-                                        new Rotation3d(0.0, 0.0, rightVizYaw + HOOD_ORBIT_OFFSET))),
-                        new Rotation3d(0.0, rightHoodPositionRad, rightHoodYaw));
-
-        // model_3: Left turret rotates in yaw
-        Pose3d leftTurretPose3d =
-                new Pose3d(LEFT_TURRET_ZEROED_POS, new Rotation3d(0.0, 0.0, leftVizYaw));
-
-        // model_4: Left hood orbits the left turret pivot, then pitches
-        Pose3d leftHoodPose3d =
-                new Pose3d(
-                        LEFT_TURRET_ZEROED_POS.plus(
-                                LEFT_TURRET_TO_HOOD.rotateBy(
-                                        new Rotation3d(0.0, 0.0, leftVizYaw + HOOD_ORBIT_OFFSET))),
-                        new Rotation3d(0.0, leftHoodPositionRad, leftHoodYaw));
-
-        Logger.recordOutput(
-                "ComponentsPoseArray",
-                new Pose3d[] {
-                    intakePose3d,
-                    rightTurretPose3d,
-                    rightHoodPose3d,
-                    leftTurretPose3d,
-                    leftHoodPose3d
-                });
     }
 
     public void setExclusiveTag(int id) {
@@ -520,18 +355,5 @@ public class RobotState {
             return entry.getValue();
         }
         return 0.0;
-    }
-
-    public static boolean onOpponentSide(boolean isRedAlliance, Pose2d pose) {
-        return (isRedAlliance
-                        && pose.getTranslation().getX()
-                                < FieldConstants.fieldLength / 2 - FieldConstants.kMidlineBuffer)
-                || (!isRedAlliance
-                        && pose.getTranslation().getX()
-                                > FieldConstants.fieldLength / 2 + FieldConstants.kMidlineBuffer);
-    }
-
-    public boolean onOpponentSide() {
-        return onOpponentSide(isRedAlliance(), getLatestFieldToRobot().getValue());
     }
 }
