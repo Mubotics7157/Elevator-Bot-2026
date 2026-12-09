@@ -35,8 +35,6 @@ public final class IntakeConstants {
     // Deadzone tolerance: when the arm is within this distance of the setpoint,
     // stop the motor to prevent it from continuously pushing against hard stops.
     public static final double ARM_DEADZONE_TOLERANCE_RAD = 0.15; // ~8.6 degrees
-    // Turrets must remain stationary while the intake is close to the stowed position to avoid
-    // collision with the intake structure.
 
     // ==================== Current Limits (Amps) ====================
     public static final double ROLLER_STATOR_CURRENT_LIMIT = 40.0;

@@ -41,7 +41,6 @@ public class Intake extends SubsystemBase {
                 "Intake/ArmInDeadzone",
                 Math.abs(inputs.armPositionSetpoint - inputs.armPosition)
                         < IntakeConstants.ARM_DEADZONE_TOLERANCE_RAD);
-        Logger.recordOutput("Intake/TurretClear", isTurretClear());
 
         // Update configs if tunable values changed
         if (IntakeConstants.hasAnyRollerPIDChanged()) {
