@@ -97,7 +97,7 @@ public class Superstructure extends SubsystemBase {
                         -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);   
                 break;        
             }
-        }
+        
 
         Logger.recordOutput("Superstructure/CurrentGoal", currentGoal.name());
         Logger.recordOutput("Superstructure/DesiredGoal", desiredGoal.name());
