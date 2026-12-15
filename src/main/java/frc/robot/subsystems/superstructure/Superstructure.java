@@ -9,8 +9,6 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.IntakeConstants;
-import frc.robot.subsystems.shooter.TurretManager;
-import frc.robot.subsystems.spindexer.Spindexer;
 import java.util.function.BooleanSupplier;
 import org.littletonrobotics.junction.Logger;
 
@@ -20,10 +18,10 @@ public class Superstructure extends SubsystemBase {
         IDLE,
         DEPLOYED_IDLE, // Arm stays deployed but rollers stopped
         INTAKING,
-        OUTTAKING
-        SCORE_LEVEL_1
-        SCORE_LEVEL_2
-        SCORE_LEVEL_3
+        OUTTAKING,
+        SCORE_LEVEL_1,
+        SCORE_LEVEL_2,
+        SCORE_LEVEL_3,
         SOCRE_LEVEL_4
     }
 
@@ -51,7 +49,7 @@ public class Superstructure extends SubsystemBase {
         Logger.recordOutput("Superstructure/DesiredGoal", desiredGoal.toString());
         Logger.recordOutput("Superstructure/AtGoal", atGoal());
         Logger.recordOutput("Superstructure/GoalTransitioning", currentGoal != desiredGoal);
-
+        Logger.recordOutput("SUuperstructure/Elevatorlevel")
         // Log intake state from superstructure perspective
         Logger.recordOutput("Superstructure/IntakeArmPositionRad", intake.getArmPositionRad());
         Logger.recordOutput(
@@ -61,27 +59,26 @@ public class Superstructure extends SubsystemBase {
         // Log spindexer state from superstructure perspective
         currentGoal = desiredGoal;
 
-        // Flywheels only spin in SHOOTING state
-        turretManager.setShootingEnabled(currentGoal == Goal.SHOOTING);
+     
 
         switch (currentGoal) {
             case IDLE:
                 intake.stowArm();
                 intake.setRollerVelocity(0);
                 elevator.moveLevel(1);
-                spindexer.stop();
+                
                 break;
             case DEPLOYED_IDLE:
                 intake.deployArm();
                 intake.setRollerVelocity(00);
                 elevator.moveLevel(1);
-                spindexer.stop();
+              
                 break;
             case INTAKING:
                 intake.deployArm();
                 intake.setRollerVelocity(
                         SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
-                spindexer.stop();
+              
                 break;
             
             case OUTTAKING:
@@ -137,7 +134,7 @@ public class Superstructure extends SubsystemBase {
             case DEPLOYED_IDLE, INTAKING, OUTTAKING -> intake.isArmAtPosition(
                     IntakeConstants.ARM_DEPLOYED_POSITION,
                     SuperstructureConstants.ARM_POSITION_TOLERANCE_RAD);
-        };
+        }
     }
 
     /**
