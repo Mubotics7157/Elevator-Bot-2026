@@ -1,22 +1,17 @@
 package frc.robot.subsystems.superstructure;
 
-import edu.wpi.first.math.filter.Debouncer;
-import edu.wpi.first.math.filter.Debouncer.DebounceType;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.IntakeConstants;
-import java.util.function.BooleanSupplier;
 import org.littletonrobotics.junction.Logger;
 
+/** Coordinates intake goals. Add other mechanisms here as they become part of this robot. */
 public class Superstructure extends SubsystemBase {
-
     public enum Goal {
         IDLE,
-        DEPLOYED_IDLE, // Arm stays deployed but rollers stopped
+        DEPLOYED_IDLE,
         INTAKING,
         OUTTAKING,
         SCORE_LEVEL_1,
@@ -26,17 +21,8 @@ public class Superstructure extends SubsystemBase {
     }
 
     private final Intake intake;
-
-
     private Goal currentGoal = Goal.IDLE;
     private Goal desiredGoal = Goal.IDLE;
-
-    // Latch for feeding: once flywheels hit setpoint, stay feeding until we leave SHOOTING
-   
-    // "Dumb mode": when active and SHOOTING, bypass tolerance/setpoint gating and feed
-    // immediately regardless of whether the turrets, hood, and flywheel are at setpoint.
-    // Toggled by the driver via the control board; persists across SHOOTING entries until
-    // toggled off.
 
     public Superstructure(Intake intake) {
         this.intake = intake;
@@ -62,7 +48,7 @@ public class Superstructure extends SubsystemBase {
      
 
         switch (currentGoal) {
-            case IDLE:
+            case IDLE -> {
                 intake.stowArm();
                 intake.setRollerVelocity(0);
                 elevator.moveLevel(1);
@@ -85,28 +71,13 @@ public class Superstructure extends SubsystemBase {
                 intake.deployArm();
                 intake.setRollerVelocity(
                         -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
-                break;
-            case SCORE_LEVEL_1:
-                intake.deployArm();
-                elevator.moveLevel(1);
-                //sync to intaking
-                break;
-            case SCORE_LEVEL_2:
-                intake.deployArm();
-                elevator.moveLevel(2);
-                //sync to intaking
-                break;
-            case SCORE_LEVEL_3:
-                intake.deployArm();
-                elevator.moveLevel(3);
-                //sync to intaking
-                break;
-            case SCORE_LEVEL_4:
-                intake.deployArm();
-                elevator.moveLevel(4);
-                //sync to intaking
-                break;
+            }
         }
+
+        Logger.recordOutput("Superstructure/CurrentGoal", currentGoal.name());
+        Logger.recordOutput("Superstructure/DesiredGoal", desiredGoal.name());
+        Logger.recordOutput("Superstructure/AtGoal", atGoal());
+        Logger.recordOutput("Superstructure/GoalTransitioning", currentGoal != desiredGoal);
     }
 
     public Goal getCurrentGoal() {
@@ -121,27 +92,26 @@ public class Superstructure extends SubsystemBase {
         desiredGoal = goal;
     }
 
+    public Command goToGoal(Goal goal) {
+        return Commands.runOnce(() -> setGoal(goal), this).withName("Superstructure: " + goal);
+    }
 
     public boolean atGoal() {
         if (currentGoal != desiredGoal) {
             return false;
         }
-
-        return switch (currentGoal) {
-            case IDLE -> intake.isArmAtPosition(
-                    IntakeConstants.ARM_STOWED_POSITION,
-                    SuperstructureConstants.ARM_POSITION_TOLERANCE_RAD);
-            case DEPLOYED_IDLE, INTAKING, OUTTAKING -> intake.isArmAtPosition(
-                    IntakeConstants.ARM_DEPLOYED_POSITION,
-                    SuperstructureConstants.ARM_POSITION_TOLERANCE_RAD);
-        }
+        boolean armAtTarget =
+                switch (currentGoal) {
+                    case IDLE -> intake.isArmAtPosition(
+                            IntakeConstants.ARM_STOWED_POSITION,
+                            SuperstructureConstants.ARM_POSITION_TOLERANCE_RAD);
+                    case DEPLOYED_IDLE, INTAKING, OUTTAKING -> intake.isArmAtPosition(
+                            IntakeConstants.ARM_DEPLOYED_POSITION,
+                            SuperstructureConstants.ARM_POSITION_TOLERANCE_RAD);
+                }
+        return armAtTarget;
     }
 
-    /**
-     * Command to wait until the superstructure reaches its current goal.
-     *
-     * @return Command that completes when atGoal() returns true
-     */
     public Command waitUntilAtGoal() {
         return Commands.waitUntil(this::atGoal).withName("Superstructure Wait At Goal");
     }

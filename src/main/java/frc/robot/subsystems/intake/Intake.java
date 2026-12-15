@@ -125,6 +125,11 @@ public class Intake extends SubsystemBase {
 
     // Stop all motors
     public void stop() {
+        stopRoller();
+        stopArm();
+    }
+
+    public void stopRoller() {
         io.stopRoller();
     }
 
