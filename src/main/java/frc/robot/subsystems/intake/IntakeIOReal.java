@@ -44,7 +44,7 @@ public class IntakeIOReal implements IntakeIO {
     private final StatusSignal<Voltage> armAppliedVolts;
     private final StatusSignal<Current> armCurrent;
 
-    // Setpoint tracking
+    // Setpoint trackings
     private double rollerVelocitySetpoint = 0.0;
     private double armPositionSetpoint = 0.0;
 
@@ -54,7 +54,7 @@ public class IntakeIOReal implements IntakeIO {
         intakeMotor = new TalonFX(IntakeConstants.INTAKE_ARM_ID, IntakeConstants.CAN_BUS);
         leftIntakeMotor = new TalonFX(IntakeConstants.INTAKE_ARM_ID_LEFT, IntakeConstants.CAN_BUS);
         leftRollerMotor =
-                new TalonFX(IntakeConstants.ROLLER_MOTOR_ID_LEFT, IntakeConstants.CAN_BUS);
+                new TalonFX(IntakeConstants.ROLLER_MOTOR_ID_LEFT, IntakeConstants.CAN_PBUS);
         // Configure roller motor
         var rollerConfig = new TalonFXConfiguration();
         rollerConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
