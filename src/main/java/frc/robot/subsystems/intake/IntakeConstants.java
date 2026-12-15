@@ -1,9 +1,7 @@
 package frc.robot.subsystems.intake;
 
-import frc.robot.util.LoggedTunableNumber;
 import com.ctre.phoenix6.CANBus;
-
-import edu.wpi.first.wpilibj.CAN;
+import frc.robot.util.LoggedTunableNumber;
 
 /**
  * Constants for the Intake subsystem. Contains motor IDs, gear ratios, current limits, PID gains,
@@ -23,7 +21,7 @@ public final class IntakeConstants {
     public static final int ROLLER_MOTOR_ID_LEFT = 23;
     public static final int INTAKE_ARM_ID = 22;
     public static final int INTAKE_ARM_ID_LEFT = 21;
-    public static final CANBus CAN_BUS = new CANBus("rio"); //TODO: MAYBE CHANGE LATER
+    public static final CANBus CAN_BUS = new CANBus("rio"); // TODO: MAYBE CHANGE LATER
     // ==================== Gear Ratios ====================
     public static final double ROLLER_GEAR_RATIO = 1.42857143;
     public static final double ARM_GEAR_RATIO = 47.1428571;
