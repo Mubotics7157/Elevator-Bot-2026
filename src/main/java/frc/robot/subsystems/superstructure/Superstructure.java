@@ -35,7 +35,7 @@ public class Superstructure extends SubsystemBase {
         Logger.recordOutput("Superstructure/DesiredGoal", desiredGoal.toString());
         Logger.recordOutput("Superstructure/AtGoal", atGoal());
         Logger.recordOutput("Superstructure/GoalTransitioning", currentGoal != desiredGoal);
-        Logger.recordOutput("SUuperstructure/Elevatorlevel");
+        Logger.recordOutput("SUuperstructure/Elevatorlevel", getLevel());
         // Log intake state from superstructure perspective
         Logger.recordOutput("Superstructure/IntakeArmPositionRad", intake.getArmPositionRad());
         Logger.recordOutput(
@@ -48,11 +48,10 @@ public class Superstructure extends SubsystemBase {
      
 
         switch (currentGoal) {
-            case IDLE -> {
+            case IDLE:
                 intake.stowArm();
                 intake.setRollerVelocity(0);
                 elevator.moveLevel(1);
-                
                 break;
             case DEPLOYED_IDLE:
                 intake.deployArm();
