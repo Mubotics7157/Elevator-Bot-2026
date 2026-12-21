@@ -3,6 +3,7 @@ package frc.robot.subsystems.superstructure;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.subsystems.elevator.Elevator;
 import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.IntakeConstants;
 import org.littletonrobotics.junction.Logger;
@@ -21,6 +22,7 @@ public class Superstructure extends SubsystemBase {
     }
 
     private final Intake intake;
+    private final Elevator elevator = new Elevator();
     private Goal currentGoal = Goal.IDLE;
     private Goal desiredGoal = Goal.IDLE;
 
@@ -35,7 +37,6 @@ public class Superstructure extends SubsystemBase {
         Logger.recordOutput("Superstructure/DesiredGoal", desiredGoal.toString());
         Logger.recordOutput("Superstructure/AtGoal", atGoal());
         Logger.recordOutput("Superstructure/GoalTransitioning", currentGoal != desiredGoal);
-        Logger.recordOutput("SUuperstructure/Elevatorlevel", getLevel());
         // Log intake state from superstructure perspective
         Logger.recordOutput("Superstructure/IntakeArmPositionRad", intake.getArmPositionRad());
         Logger.recordOutput(
@@ -49,12 +50,10 @@ public class Superstructure extends SubsystemBase {
             case IDLE:
                 intake.stowArm();
                 intake.setRollerVelocity(0);
-                elevator.moveLevel(1);
                 break;
             case DEPLOYED_IDLE:
                 intake.deployArm();
-                intake.setRollerVelocity(00);
-                elevator.moveLevel(1);
+                intake.setRollerVelocity(0);
 
                 break;
             case INTAKING:
@@ -71,25 +70,25 @@ public class Superstructure extends SubsystemBase {
                 break;
             case SCORE_LEVEL_1:
                 intake.deployArm();
-                elevator.moveLevel(1);
+                elevator.moveLevel(1); // TODO: implement when the elevator is added.
                 intake.setRollerVelocity(
                         -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
                 break;
             case SCORE_LEVEL_2:
                 intake.deployArm();
-                elevator.moveLevel(2);
+                elevator.moveLevel(2); // TODO: implement when the elevator is added.
                 intake.setRollerVelocity(
                         -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
                 break;
             case SCORE_LEVEL_3:
                 intake.deployArm();
-                elevator.moveLevel(3);
+                elevator.moveLevel(3); // TODO: implement when the elevator is added.
                 intake.setRollerVelocity(
                         -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
                 break;
             case SCORE_LEVEL_4:
                 intake.deployArm();
-                elevator.moveLevel(4);
+                elevator.moveLevel(4); // TODO: implement when the elevator is added.
                 intake.setRollerVelocity(
                         -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
                 break;
