@@ -1,0 +1,41 @@
+{
+    "name": "Robot",
+    "source": "",
+    "components": [
+        
+    ],
+    "cameras": [
+        {
+            "name": "limelight-camera-a",
+            "rotations": [
+                
+            ],
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "resolution": [
+                1280,
+                800
+            ],
+            "fov": 97.7
+        },
+        {
+            "name": "limelight-camera-b",
+            "rotations": [
+                
+            ],
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "resolution": [
+                1280,
+                800
+            ],
+            "fov": 97.7
+        }
+    ]
+}

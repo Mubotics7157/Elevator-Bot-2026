@@ -14,11 +14,17 @@ import frc.robot.auto.AutoModeSelector;
 import frc.robot.commands.DriveMaintainingHeadingCommand;
 import frc.robot.controlboard.ControlBoard;
 import frc.robot.dashboard.ElasticDashboard;
+import frc.robot.factories.IntakeFactory;
 import frc.robot.simulation.SimulatedRobotState;
 import frc.robot.subsystems.drive.DriveConstants;
 import frc.robot.subsystems.drive.DriveIOHardware;
 import frc.robot.subsystems.drive.DriveIOSim;
 import frc.robot.subsystems.drive.DriveSubsystem;
+import frc.robot.subsystems.intake.Intake;
+import frc.robot.subsystems.intake.IntakeIO;
+import frc.robot.subsystems.intake.IntakeIOReal;
+import frc.robot.subsystems.intake.IntakeIOSim;
+import frc.robot.subsystems.superstructure.Superstructure;
 import frc.robot.subsystems.vision.VisionFieldPoseEstimate;
 import frc.robot.subsystems.vision.VisionIO;
 import frc.robot.subsystems.vision.VisionIOHardwareLimelight;
@@ -48,6 +54,8 @@ public class RobotContainer {
     private final DriveSubsystem driveSubsystem = buildDriveSystem();
     private final VisionIO visionIO = buildVisionIO();
     private final VisionSubsystem visionSubsystem = new VisionSubsystem(visionIO, robotState);
+    private final Intake intake = new Intake(buildIntakeIO(), robotState);
+    private final Superstructure superstructure = new Superstructure(intake);
     private final ElasticDashboard dashboard = new ElasticDashboard(robotState);
     private final DriveMaintainingHeadingCommand driveCommand =
             new DriveMaintainingHeadingCommand(
@@ -88,10 +96,20 @@ public class RobotContainer {
         return new VisionIOHardwareLimelight(robotState);
     }
 
+    private IntakeIO buildIntakeIO() {
+        if (RobotBase.isSimulation()) {
+            return new IntakeIOSim();
+        }
+        return new IntakeIOReal();
+    }
+
     private void configureBindings() {
         driveSubsystem.setDefaultCommand(driveCommand);
         controlBoard.resetGyro().onTrue(Commands.runOnce(this::resetHeading));
         controlBoard.getWantToXWheels().whileTrue(driveSubsystem.applyRequest(() -> xWheels));
+        controlBoard.getWantIntake().whileTrue(IntakeFactory.setIntakingCommand(superstructure));
+        controlBoard.getWantOuttake().whileTrue(IntakeFactory.setOuttakingCommand(superstructure));
+        controlBoard.getWantStow().whileTrue(IntakeFactory.manualStowCommand(superstructure));
     }
 
     public void resetHeading() {
@@ -110,6 +128,14 @@ public class RobotContainer {
 
     public DriveSubsystem getDriveSubsystem() {
         return driveSubsystem;
+    }
+
+    public Intake getIntake() {
+        return intake;
+    }
+
+    public Superstructure getSuperstructure() {
+        return superstructure;
     }
 
     public VisionSubsystem getVisionSubsystem() {

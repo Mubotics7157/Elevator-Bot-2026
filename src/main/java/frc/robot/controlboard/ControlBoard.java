@@ -39,6 +39,21 @@ public class ControlBoard implements IDriveControlBoard, IButtonControlBoard {
     }
 
     @Override
+    public Trigger getWantOuttake() {
+        return driveControls.getWantOuttake();
+    }
+
+    @Override
+    public Trigger getWantIntake() {
+        return driveControls.getWantIntake();
+    }
+
+    @Override
+    public Trigger getWantStow() {
+        return driveControls.getWantStow();
+    }
+
+    @Override
     public Trigger getWantToXWheels() {
         return buttonControls.getWantToXWheels();
     }

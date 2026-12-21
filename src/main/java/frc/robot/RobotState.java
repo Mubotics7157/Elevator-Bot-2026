@@ -68,6 +68,15 @@ public class RobotState {
     private final AtomicBoolean enablePathCancel = new AtomicBoolean(false);
 
     private double autoStartTime = 0.0;
+    private volatile double intakeArmPositionRadians = 0.0;
+
+    public void setIntakeArmPosition(double positionRadians) {
+        intakeArmPositionRadians = positionRadians;
+    }
+
+    public double getIntakeArmPosition() {
+        return intakeArmPositionRadians;
+    }
 
     private Optional<Pose2d> trajectoryTargetPose = Optional.empty();
     private Optional<Pose2d> trajectoryCurrentPose = Optional.empty();
