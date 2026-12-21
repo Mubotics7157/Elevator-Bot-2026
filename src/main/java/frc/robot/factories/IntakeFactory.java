@@ -2,7 +2,6 @@ package frc.robot.factories;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-
 import frc.robot.subsystems.superstructure.Superstructure;
 import frc.robot.subsystems.superstructure.Superstructure.Goal;
 
@@ -48,17 +47,14 @@ public final class IntakeFactory {
 
     /**
      * Driver manual-stow command: while held, forces the superstructure to IDLE (arm stowed,
-     * rollers off) and drives both turrets to their side-specific aim zero offset positions. When
-     * released, the superstructure stays IDLE and the turrets fall back to the default hub
-     * tracking. If another input that requires the superstructure (e.g., intake) is pressed while
-     * this command is running, the subsystem requirement causes this command to be interrupted and
-     * the other input takes precedence.
+     * rollers off). When released, the superstructure stays IDLE. If another input that requires
+     * the superstructure (e.g., intake) is pressed while this command is running, the subsystem
+     * requirement causes this command to be interrupted and the other input takes precedence.
      *
      * @param superstructure The superstructure subsystem
-     * @return Command that forces IDLE + zero-offset turrets while running
+     * @return Command that forces IDLE and stows intake
      */
-    public static Command manualStowCommand(
-            Superstructure superstructure) {
+    public static Command manualStowCommand(Superstructure superstructure) {
         return Commands.parallel(
                         superstructure.startEnd(
                                 () -> superstructure.setGoal(Goal.IDLE),
@@ -78,10 +74,9 @@ public final class IntakeFactory {
                 .withName("setIdleCommand");
     }
 
-    public static Command setLevelCommand(Superstructure superstructure){
+    public static Command setLevelCommand(Superstructure superstructure) {
         return superstructure
                 .runOnce(() -> superstructure.setGoal(Goal.SCORE_LEVEL_1))
                 .withName("setLevelCommand");
-
     }
 }

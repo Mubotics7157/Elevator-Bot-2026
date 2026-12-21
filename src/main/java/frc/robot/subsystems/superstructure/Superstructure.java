@@ -45,8 +45,6 @@ public class Superstructure extends SubsystemBase {
         // Log spindexer state from superstructure perspective
         currentGoal = desiredGoal;
 
-     
-
         switch (currentGoal) {
             case IDLE:
                 intake.stowArm();
@@ -57,46 +55,45 @@ public class Superstructure extends SubsystemBase {
                 intake.deployArm();
                 intake.setRollerVelocity(00);
                 elevator.moveLevel(1);
-              
+
                 break;
             case INTAKING:
                 intake.deployArm();
                 intake.setRollerVelocity(
                         SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
-              
+
                 break;
-            
+
             case OUTTAKING:
                 intake.deployArm();
                 intake.setRollerVelocity(
                         -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
-                 break;
+                break;
             case SCORE_LEVEL_1:
                 intake.deployArm();
                 elevator.moveLevel(1);
                 intake.setRollerVelocity(
-                        -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);   
-                break;    
+                        -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
+                break;
             case SCORE_LEVEL_2:
                 intake.deployArm();
                 elevator.moveLevel(2);
                 intake.setRollerVelocity(
-                        -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);   
-                break;     
+                        -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
+                break;
             case SCORE_LEVEL_3:
                 intake.deployArm();
                 elevator.moveLevel(3);
                 intake.setRollerVelocity(
-                        -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);   
-                break;     
+                        -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
+                break;
             case SCORE_LEVEL_4:
                 intake.deployArm();
                 elevator.moveLevel(4);
                 intake.setRollerVelocity(
-                        -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);   
-                break;        
-            }
-        
+                        -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
+                break;
+        }
 
         Logger.recordOutput("Superstructure/CurrentGoal", currentGoal.name());
         Logger.recordOutput("Superstructure/DesiredGoal", desiredGoal.name());
@@ -120,23 +117,27 @@ public class Superstructure extends SubsystemBase {
         return Commands.runOnce(() -> setGoal(goal), this).withName("Superstructure: " + goal);
     }
 
-  public boolean atGoal() {
-    if (currentGoal != desiredGoal) {
-        return false;
+    public boolean atGoal() {
+        if (currentGoal != desiredGoal) {
+            return false;
+        }
+        boolean armAtTarget =
+                switch (currentGoal) {
+                    case IDLE -> intake.isArmAtPosition(
+                            IntakeConstants.ARM_STOWED_POSITION,
+                            SuperstructureConstants.ARM_POSITION_TOLERANCE_RAD);
+                    case DEPLOYED_IDLE,
+                            INTAKING,
+                            OUTTAKING,
+                            SCORE_LEVEL_1,
+                            SCORE_LEVEL_2,
+                            SCORE_LEVEL_3,
+                            SCORE_LEVEL_4 -> intake.isArmAtPosition(
+                            IntakeConstants.ARM_DEPLOYED_POSITION,
+                            SuperstructureConstants.ARM_POSITION_TOLERANCE_RAD);
+                };
+        return armAtTarget;
     }
-    boolean armAtTarget =
-            switch (currentGoal) {
-                case IDLE -> intake.isArmAtPosition(
-                        IntakeConstants.ARM_STOWED_POSITION,
-                        SuperstructureConstants.ARM_POSITION_TOLERANCE_RAD);
-                case DEPLOYED_IDLE, INTAKING, OUTTAKING,
-                        SCORE_LEVEL_1, SCORE_LEVEL_2, SCORE_LEVEL_3, SCORE_LEVEL_4 ->
-                        intake.isArmAtPosition(
-                                IntakeConstants.ARM_DEPLOYED_POSITION,
-                                SuperstructureConstants.ARM_POSITION_TOLERANCE_RAD);
-            };
-    return armAtTarget;
-}
 
     public Command waitUntilAtGoal() {
         return Commands.waitUntil(this::atGoal).withName("Superstructure Wait At Goal");

@@ -31,5 +31,4 @@ public class GamepadButtonControlBoard implements IButtonControlBoard {
     public Trigger getWantToXWheels() {
         return controller.start().and(controller.back().negate());
     }
-
 }
