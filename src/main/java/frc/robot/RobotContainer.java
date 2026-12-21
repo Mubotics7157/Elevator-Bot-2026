@@ -109,6 +109,7 @@ public class RobotContainer {
         controlBoard.getWantToXWheels().whileTrue(driveSubsystem.applyRequest(() -> xWheels));
         controlBoard.getWantIntake().whileTrue(IntakeFactory.setIntakingCommand(superstructure));
         controlBoard.getWantOuttake().whileTrue(IntakeFactory.setOuttakingCommand(superstructure));
+        controlBoard.getWantStow().whileTrue(IntakeFactory.manualStowCommand(superstructure));
     }
 
     public void resetHeading() {

@@ -57,4 +57,9 @@ public class GamepadDriveControlBoard implements IDriveControlBoard {
     public Trigger getWantIntake() {
         return controller.leftBumper();
     }
+
+    @Override
+    public Trigger getWantStow() {
+        return controller.b();
+    }
 }

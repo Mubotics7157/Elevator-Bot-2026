@@ -15,4 +15,6 @@ public interface IDriveControlBoard {
     Trigger getWantOuttake();
 
     Trigger getWantIntake();
+
+    Trigger getWantStow();
 }

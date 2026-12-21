@@ -1,7 +1,6 @@
 package frc.robot.factories;
 
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.superstructure.Superstructure;
 import frc.robot.subsystems.superstructure.Superstructure.Goal;
 
@@ -32,7 +31,7 @@ public final class IntakeFactory {
 
     /**
      * Command to set the superstructure to OUTTAKING state. Runs continuously - use with
-     * whileTrue() bindings. Returns to IDLE when interrupted.
+     * whileTrue() bindings. Returns to DEPLOYED_IDLE when interrupted.
      *
      * @param superstructure The superstructure subsystem
      * @return Command that maintains OUTTAKING state while running
@@ -55,10 +54,10 @@ public final class IntakeFactory {
      * @return Command that forces IDLE and stows intake
      */
     public static Command manualStowCommand(Superstructure superstructure) {
-        return Commands.parallel(
-                        superstructure.startEnd(
-                                () -> superstructure.setGoal(Goal.IDLE),
-                                () -> superstructure.setGoal(Goal.IDLE)))
+        return superstructure
+                .startEnd(
+                        () -> superstructure.setGoal(Goal.IDLE),
+                        () -> superstructure.setGoal(Goal.IDLE))
                 .withName("manualStowCommand");
     }
 
