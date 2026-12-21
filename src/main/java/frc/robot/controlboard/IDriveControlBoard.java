@@ -11,4 +11,8 @@ public interface IDriveControlBoard {
     double getRotation();
 
     Trigger resetGyro();
+
+    Trigger getWantOuttake();
+
+    Trigger getWantIntake();
 }

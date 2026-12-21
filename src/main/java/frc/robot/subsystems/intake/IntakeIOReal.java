@@ -54,7 +54,7 @@ public class IntakeIOReal implements IntakeIO {
         intakeMotor = new TalonFX(IntakeConstants.INTAKE_ARM_ID, IntakeConstants.CAN_BUS);
         leftIntakeMotor = new TalonFX(IntakeConstants.INTAKE_ARM_ID_LEFT, IntakeConstants.CAN_BUS);
         leftRollerMotor =
-                new TalonFX(IntakeConstants.ROLLER_MOTOR_ID_LEFT, IntakeConstants.CAN_PBUS);
+                new TalonFX(IntakeConstants.ROLLER_MOTOR_ID_LEFT, IntakeConstants.CAN_BUS);
         // Configure roller motor
         var rollerConfig = new TalonFXConfiguration();
         rollerConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
