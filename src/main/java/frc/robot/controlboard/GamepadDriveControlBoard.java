@@ -47,4 +47,13 @@ public class GamepadDriveControlBoard implements IDriveControlBoard {
     public Trigger resetGyro() {
         return controller.x().and(controller.start().negate());
     }
+     @Override
+    public Trigger getWantOuttake() {
+        return controller.rightBumper();
+    }
+
+    @Override
+    public Trigger getWantIntake(){
+        return controller.leftBumper();
+    }
 }
