@@ -6,11 +6,14 @@ import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 
 public class IntakeIOSim implements IntakeIO {
-    private static final double SIM_LOOP_PERIOD = 0.02;
-    private static final double MAX_VOLTAGE = 12.0;
-    private static final double ARM_KP = 5.0;
-    private static final double ARM_MOI = 0.01;
-    private static final double ROLLER_MOI = 0.001;
+    private static final double SIM_LOOP_PERIOD =
+            0.02; // TODO: keep aligned with robot loop timing.
+    private static final double MAX_VOLTAGE =
+            12.0; // TODO: verify simulation voltage against robot supply limits.
+    private static final double ARM_KP =
+            5.0; // TODO: tune simulation position response against the real mechanism.
+    private static final double ARM_MOI = 0.01; // TODO: estimate from the assembled intake arm.
+    private static final double ROLLER_MOI = 0.001; // TODO: estimate from the assembled rollers.
 
     private final DCMotorSim rollerSim;
     private final DCMotorSim armSim;

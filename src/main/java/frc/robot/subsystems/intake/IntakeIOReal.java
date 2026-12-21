@@ -67,13 +67,14 @@ public class IntakeIOReal implements IntakeIO {
 
         // PID for roller velocity control (Slot 0)
         rollerConfig.Slot0.kS = IntakeConstants.ROLLER_KS.get();
-        rollerConfig.Slot0.kV = IntakeConstants.ROLLER_KV.get() * IntakeConstants.ROLLER_GEAR_RATIO;
-        rollerConfig.Slot0.kA = IntakeConstants.ROLLER_KA.get() * IntakeConstants.ROLLER_GEAR_RATIO;
-        rollerConfig.Slot0.kP = IntakeConstants.ROLLER_KP.get() * IntakeConstants.ROLLER_GEAR_RATIO;
-        rollerConfig.Slot0.kI = IntakeConstants.ROLLER_KI.get() * IntakeConstants.ROLLER_GEAR_RATIO;
-        rollerConfig.Slot0.kD = IntakeConstants.ROLLER_KD.get() * IntakeConstants.ROLLER_GEAR_RATIO;
+        rollerConfig.Slot0.kV = IntakeConstants.ROLLER_KV.get();
+        rollerConfig.Slot0.kA = IntakeConstants.ROLLER_KA.get();
+        rollerConfig.Slot0.kP = IntakeConstants.ROLLER_KP.get();
+        rollerConfig.Slot0.kI = IntakeConstants.ROLLER_KI.get();
+        rollerConfig.Slot0.kD = IntakeConstants.ROLLER_KD.get();
 
         rollerMotor.getConfigurator().apply(rollerConfig);
+        leftRollerMotor.getConfigurator().apply(rollerConfig);
         leftRollerMotor.setControl(
                 new Follower(IntakeConstants.ROLLER_MOTOR_ID, MotorAlignmentValue.Opposed));
 
@@ -94,26 +95,24 @@ public class IntakeIOReal implements IntakeIO {
         armConfig.MotionMagic.MotionMagicExpo_kV = IntakeConstants.ARM_MOTION_MAGIC_EXPO_KV.get();
         armConfig.MotionMagic.MotionMagicExpo_kA = IntakeConstants.ARM_MOTION_MAGIC_EXPO_KA.get();
         armConfig.MotionMagic.MotionMagicCruiseVelocity =
-                IntakeConstants.ARM_MOTION_MAGIC_CRUISE_VELOCITY.get()
-                        / IntakeConstants.ARM_GEAR_RATIO;
+                IntakeConstants.ARM_MOTION_MAGIC_CRUISE_VELOCITY.get();
         armConfig.MotionMagic.MotionMagicAcceleration =
-                IntakeConstants.ARM_MOTION_MAGIC_ACCELERATION.get()
-                        / IntakeConstants.ARM_GEAR_RATIO;
-        armConfig.MotionMagic.MotionMagicJerk =
-                IntakeConstants.ARM_MOTION_MAGIC_JERK.get() / IntakeConstants.ARM_GEAR_RATIO;
+                IntakeConstants.ARM_MOTION_MAGIC_ACCELERATION.get();
+        armConfig.MotionMagic.MotionMagicJerk = IntakeConstants.ARM_MOTION_MAGIC_JERK.get();
 
         // PID for arm position control (Slot 0)
         armConfig.Slot0.kS = IntakeConstants.ARM_KS.get();
-        armConfig.Slot0.kV = IntakeConstants.ARM_KV.get() * IntakeConstants.ARM_GEAR_RATIO;
-        armConfig.Slot0.kA = IntakeConstants.ARM_KA.get() * IntakeConstants.ARM_GEAR_RATIO;
+        armConfig.Slot0.kV = IntakeConstants.ARM_KV.get();
+        armConfig.Slot0.kA = IntakeConstants.ARM_KA.get();
         armConfig.Slot0.kG = IntakeConstants.ARM_KG.get();
         armConfig.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
         armConfig.Slot0.GravityArmPositionOffset = IntakeConstants.ARM_GRAVITY_OFFSET_ROT.get();
-        armConfig.Slot0.kP = IntakeConstants.ARM_KP.get() * IntakeConstants.ARM_GEAR_RATIO;
-        armConfig.Slot0.kI = IntakeConstants.ARM_KI.get() * IntakeConstants.ARM_GEAR_RATIO;
-        armConfig.Slot0.kD = IntakeConstants.ARM_KD.get() * IntakeConstants.ARM_GEAR_RATIO;
+        armConfig.Slot0.kP = IntakeConstants.ARM_KP.get();
+        armConfig.Slot0.kI = IntakeConstants.ARM_KI.get();
+        armConfig.Slot0.kD = IntakeConstants.ARM_KD.get();
 
         intakeMotor.getConfigurator().apply(armConfig);
+        leftIntakeMotor.getConfigurator().apply(armConfig);
         leftIntakeMotor.setControl(
                 new Follower(IntakeConstants.INTAKE_ARM_ID, MotorAlignmentValue.Opposed));
 
@@ -140,8 +139,9 @@ public class IntakeIOReal implements IntakeIO {
                 armAppliedVolts,
                 armCurrent);
         rollerMotor.optimizeBusUtilization();
-        intakeMotor.optimizeBusUtilization();
         leftRollerMotor.optimizeBusUtilization();
+        intakeMotor.optimizeBusUtilization();
+        leftIntakeMotor.optimizeBusUtilization();
     }
 
     @Override
@@ -201,11 +201,11 @@ public class IntakeIOReal implements IntakeIO {
     public void updateRollerConfig() {
         var slot0 = new Slot0Configs();
         slot0.kS = IntakeConstants.ROLLER_KS.get();
-        slot0.kV = IntakeConstants.ROLLER_KV.get() * IntakeConstants.ROLLER_GEAR_RATIO;
-        slot0.kA = IntakeConstants.ROLLER_KA.get() * IntakeConstants.ROLLER_GEAR_RATIO;
-        slot0.kP = IntakeConstants.ROLLER_KP.get() * IntakeConstants.ROLLER_GEAR_RATIO;
-        slot0.kI = IntakeConstants.ROLLER_KI.get() * IntakeConstants.ROLLER_GEAR_RATIO;
-        slot0.kD = IntakeConstants.ROLLER_KD.get() * IntakeConstants.ROLLER_GEAR_RATIO;
+        slot0.kV = IntakeConstants.ROLLER_KV.get();
+        slot0.kA = IntakeConstants.ROLLER_KA.get();
+        slot0.kP = IntakeConstants.ROLLER_KP.get();
+        slot0.kI = IntakeConstants.ROLLER_KI.get();
+        slot0.kD = IntakeConstants.ROLLER_KD.get();
         rollerMotor.getConfigurator().apply(slot0);
     }
 
@@ -214,14 +214,14 @@ public class IntakeIOReal implements IntakeIO {
         // Update arm PID gains
         var slot0 = new Slot0Configs();
         slot0.kS = IntakeConstants.ARM_KS.get();
-        slot0.kV = IntakeConstants.ARM_KV.get() * IntakeConstants.ARM_GEAR_RATIO;
-        slot0.kA = IntakeConstants.ARM_KA.get() * IntakeConstants.ARM_GEAR_RATIO;
+        slot0.kV = IntakeConstants.ARM_KV.get();
+        slot0.kA = IntakeConstants.ARM_KA.get();
         slot0.kG = IntakeConstants.ARM_KG.get();
         slot0.GravityType = GravityTypeValue.Arm_Cosine;
         slot0.GravityArmPositionOffset = IntakeConstants.ARM_GRAVITY_OFFSET_ROT.get();
-        slot0.kP = IntakeConstants.ARM_KP.get() * IntakeConstants.ARM_GEAR_RATIO;
-        slot0.kI = IntakeConstants.ARM_KI.get() * IntakeConstants.ARM_GEAR_RATIO;
-        slot0.kD = IntakeConstants.ARM_KD.get() * IntakeConstants.ARM_GEAR_RATIO;
+        slot0.kP = IntakeConstants.ARM_KP.get();
+        slot0.kI = IntakeConstants.ARM_KI.get();
+        slot0.kD = IntakeConstants.ARM_KD.get();
         intakeMotor.getConfigurator().apply(slot0);
 
         // Update Motion Magic Expo parameters
@@ -229,13 +229,9 @@ public class IntakeIOReal implements IntakeIO {
         motionMagic.MotionMagicExpo_kV = IntakeConstants.ARM_MOTION_MAGIC_EXPO_KV.get();
         motionMagic.MotionMagicExpo_kA = IntakeConstants.ARM_MOTION_MAGIC_EXPO_KA.get();
         motionMagic.MotionMagicCruiseVelocity =
-                IntakeConstants.ARM_MOTION_MAGIC_CRUISE_VELOCITY.get()
-                        / IntakeConstants.ARM_GEAR_RATIO;
-        motionMagic.MotionMagicAcceleration =
-                IntakeConstants.ARM_MOTION_MAGIC_ACCELERATION.get()
-                        / IntakeConstants.ARM_GEAR_RATIO;
-        motionMagic.MotionMagicJerk =
-                IntakeConstants.ARM_MOTION_MAGIC_JERK.get() / IntakeConstants.ARM_GEAR_RATIO;
+                IntakeConstants.ARM_MOTION_MAGIC_CRUISE_VELOCITY.get();
+        motionMagic.MotionMagicAcceleration = IntakeConstants.ARM_MOTION_MAGIC_ACCELERATION.get();
+        motionMagic.MotionMagicJerk = IntakeConstants.ARM_MOTION_MAGIC_JERK.get();
         intakeMotor.getConfigurator().apply(motionMagic);
     }
 

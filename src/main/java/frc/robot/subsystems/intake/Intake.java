@@ -143,7 +143,7 @@ public class Intake extends SubsystemBase {
     /**
      * Resets the arm encoder to the default (stowed) position. Call this on robot startup to
      * initialize the encoder with the correct offset. Assumes the arm is physically at the stowed
-     * position.
+     * position; add a safe homing or absolute-position solution before relying on this at startup.
      */
     public void resetArmEncoderToDefault() {
         io.setArmEncoderPosition(IntakeConstants.ARM_STOWED_POSITION);
