@@ -57,4 +57,24 @@ public class ControlBoard implements IDriveControlBoard, IButtonControlBoard {
     public Trigger getWantToXWheels() {
         return buttonControls.getWantToXWheels();
     }
+
+    @Override
+    public Trigger getWantLevel1() {
+        return driveControls.getWantLevel1();
+    }
+
+    @Override
+    public Trigger getWantLevel2() {
+        return driveControls.getWantLevel2();
+    }
+
+    @Override
+    public Trigger getWantLevel3() {
+        return driveControls.getWantLevel3();
+    }
+
+    @Override
+    public Trigger getWantLevel4() {
+        return driveControls.getWantLevel4();
+    }
 }

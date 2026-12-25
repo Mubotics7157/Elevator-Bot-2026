@@ -62,4 +62,24 @@ public class GamepadDriveControlBoard implements IDriveControlBoard {
     public Trigger getWantStow() {
         return controller.b();
     }
+
+    @Override
+    public Trigger getWantLevel1() {
+        return controller.povDown();
+    }
+
+    @Override
+    public Trigger getWantLevel2() {
+        return controller.povLeft();
+    }
+
+    @Override
+    public Trigger getWantLevel3() {
+        return controller.povRight();
+    }
+
+    @Override
+    public Trigger getWantLevel4() {
+        return controller.povUp();
+    }
 }

@@ -69,6 +69,7 @@ public class RobotState {
 
     private double autoStartTime = 0.0;
     private volatile double intakeArmPositionRadians = 0.0;
+    private volatile double elevatorHeightMeters = 0.0;
 
     public void setIntakeArmPosition(double positionRadians) {
         intakeArmPositionRadians = positionRadians;
@@ -76,6 +77,14 @@ public class RobotState {
 
     public double getIntakeArmPosition() {
         return intakeArmPositionRadians;
+    }
+
+    public void setElevatorHeightMeters(double heightMeters) {
+        elevatorHeightMeters = heightMeters;
+    }
+
+    public double getElevatorHeightMeters() {
+        return elevatorHeightMeters;
     }
 
     private Optional<Pose2d> trajectoryTargetPose = Optional.empty();

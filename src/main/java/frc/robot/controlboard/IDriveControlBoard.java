@@ -17,4 +17,12 @@ public interface IDriveControlBoard {
     Trigger getWantIntake();
 
     Trigger getWantStow();
+
+    Trigger getWantLevel1();
+
+    Trigger getWantLevel2();
+
+    Trigger getWantLevel3();
+
+    Trigger getWantLevel4();
 }

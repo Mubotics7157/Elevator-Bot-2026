@@ -20,6 +20,10 @@ import frc.robot.subsystems.drive.DriveConstants;
 import frc.robot.subsystems.drive.DriveIOHardware;
 import frc.robot.subsystems.drive.DriveIOSim;
 import frc.robot.subsystems.drive.DriveSubsystem;
+import frc.robot.subsystems.elevator.Elevator;
+import frc.robot.subsystems.elevator.ElevatorIO;
+import frc.robot.subsystems.elevator.ElevatorIOReal;
+import frc.robot.subsystems.elevator.ElevatorIOSim;
 import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.IntakeIO;
 import frc.robot.subsystems.intake.IntakeIOReal;
@@ -55,7 +59,8 @@ public class RobotContainer {
     private final VisionIO visionIO = buildVisionIO();
     private final VisionSubsystem visionSubsystem = new VisionSubsystem(visionIO, robotState);
     private final Intake intake = new Intake(buildIntakeIO(), robotState);
-    private final Superstructure superstructure = new Superstructure(intake);
+    private final Elevator elevator = new Elevator(buildElevatorIO(), robotState);
+    private final Superstructure superstructure = new Superstructure(intake, elevator);
     private final ElasticDashboard dashboard = new ElasticDashboard(robotState);
     private final DriveMaintainingHeadingCommand driveCommand =
             new DriveMaintainingHeadingCommand(
@@ -103,6 +108,13 @@ public class RobotContainer {
         return new IntakeIOReal();
     }
 
+    private ElevatorIO buildElevatorIO() {
+        if (RobotBase.isSimulation()) {
+            return new ElevatorIOSim();
+        }
+        return new ElevatorIOReal();
+    }
+
     private void configureBindings() {
         driveSubsystem.setDefaultCommand(driveCommand);
         controlBoard.resetGyro().onTrue(Commands.runOnce(this::resetHeading));
@@ -110,6 +122,10 @@ public class RobotContainer {
         controlBoard.getWantIntake().whileTrue(IntakeFactory.setIntakingCommand(superstructure));
         controlBoard.getWantOuttake().whileTrue(IntakeFactory.setOuttakingCommand(superstructure));
         controlBoard.getWantStow().whileTrue(IntakeFactory.manualStowCommand(superstructure));
+        controlBoard.getWantLevel1().onTrue(superstructure.goToGoal(Superstructure.Goal.SCORE_LEVEL_1));
+        controlBoard.getWantLevel2().onTrue(superstructure.goToGoal(Superstructure.Goal.SCORE_LEVEL_2));
+        controlBoard.getWantLevel3().onTrue(superstructure.goToGoal(Superstructure.Goal.SCORE_LEVEL_3));
+        controlBoard.getWantLevel4().onTrue(superstructure.goToGoal(Superstructure.Goal.SCORE_LEVEL_4));
     }
 
     public void resetHeading() {
@@ -132,6 +148,10 @@ public class RobotContainer {
 
     public Intake getIntake() {
         return intake;
+    }
+
+    public Elevator getElevator() {
+        return elevator;
     }
 
     public Superstructure getSuperstructure() {

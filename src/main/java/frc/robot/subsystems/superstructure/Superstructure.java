@@ -4,11 +4,13 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.subsystems.elevator.Elevator;
+import frc.robot.subsystems.elevator.Elevator.ElevatorLevel;
+import frc.robot.subsystems.elevator.ElevatorConstants;
 import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.IntakeConstants;
 import org.littletonrobotics.junction.Logger;
 
-/** Coordinates intake goals. Add other mechanisms here as they become part of this robot. */
+/** Coordinates intake and elevator goals across the robot. */
 public class Superstructure extends SubsystemBase {
     public enum Goal {
         IDLE,
@@ -22,12 +24,13 @@ public class Superstructure extends SubsystemBase {
     }
 
     private final Intake intake;
-    private final Elevator elevator = new Elevator();
+    private final Elevator elevator;
     private Goal currentGoal = Goal.IDLE;
     private Goal desiredGoal = Goal.IDLE;
 
-    public Superstructure(Intake intake) {
+    public Superstructure(Intake intake, Elevator elevator) {
         this.intake = intake;
+        this.elevator = elevator;
     }
 
     @Override
@@ -37,58 +40,60 @@ public class Superstructure extends SubsystemBase {
         Logger.recordOutput("Superstructure/DesiredGoal", desiredGoal.toString());
         Logger.recordOutput("Superstructure/AtGoal", atGoal());
         Logger.recordOutput("Superstructure/GoalTransitioning", currentGoal != desiredGoal);
-        // Log intake state from superstructure perspective
+        // Log mechanism states from superstructure perspective
         Logger.recordOutput("Superstructure/IntakeArmPositionRad", intake.getArmPositionRad());
         Logger.recordOutput(
                 "Superstructure/IntakeRollerVelocityRadPerSec",
                 intake.getRollerVelocityRadPerSec());
+        Logger.recordOutput("Superstructure/ElevatorHeightMeters", elevator.getPositionMeters());
+        Logger.recordOutput("Superstructure/ElevatorAtSetpoint", elevator.isAtSetpoint());
 
-        // Log spindexer state from superstructure perspective
         currentGoal = desiredGoal;
 
         switch (currentGoal) {
             case IDLE:
                 intake.stowArm();
+                elevator.setLevel(ElevatorLevel.STOW);
                 intake.setRollerVelocity(0);
                 break;
             case DEPLOYED_IDLE:
                 intake.deployArm();
+                elevator.setLevel(ElevatorLevel.STOW);
                 intake.setRollerVelocity(0);
-
                 break;
             case INTAKING:
                 intake.deployArm();
+                elevator.setLevel(ElevatorLevel.STOW);
                 intake.setRollerVelocity(
                         SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
-
                 break;
-
             case OUTTAKING:
                 intake.deployArm();
+                elevator.setLevel(ElevatorLevel.STOW);
                 intake.setRollerVelocity(
                         -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
                 break;
             case SCORE_LEVEL_1:
                 intake.deployArm();
-                elevator.moveLevel(1); // TODO: implement when the elevator is added.
+                elevator.setLevel(ElevatorLevel.LEVEL_1);
                 intake.setRollerVelocity(
                         -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
                 break;
             case SCORE_LEVEL_2:
                 intake.deployArm();
-                elevator.moveLevel(2); // TODO: implement when the elevator is added.
+                elevator.setLevel(ElevatorLevel.LEVEL_2);
                 intake.setRollerVelocity(
                         -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
                 break;
             case SCORE_LEVEL_3:
                 intake.deployArm();
-                elevator.moveLevel(3); // TODO: implement when the elevator is added.
+                elevator.setLevel(ElevatorLevel.LEVEL_3);
                 intake.setRollerVelocity(
                         -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
                 break;
             case SCORE_LEVEL_4:
                 intake.deployArm();
-                elevator.moveLevel(4); // TODO: implement when the elevator is added.
+                elevator.setLevel(ElevatorLevel.LEVEL_4);
                 intake.setRollerVelocity(
                         -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
                 break;
@@ -135,7 +140,19 @@ public class Superstructure extends SubsystemBase {
                             IntakeConstants.ARM_DEPLOYED_POSITION,
                             SuperstructureConstants.ARM_POSITION_TOLERANCE_RAD);
                 };
-        return armAtTarget;
+        ElevatorLevel expectedLevel =
+                switch (currentGoal) {
+                    case IDLE, DEPLOYED_IDLE, INTAKING, OUTTAKING -> ElevatorLevel.STOW;
+                    case SCORE_LEVEL_1 -> ElevatorLevel.LEVEL_1;
+                    case SCORE_LEVEL_2 -> ElevatorLevel.LEVEL_2;
+                    case SCORE_LEVEL_3 -> ElevatorLevel.LEVEL_3;
+                    case SCORE_LEVEL_4 -> ElevatorLevel.LEVEL_4;
+                };
+        boolean elevatorAtTarget =
+                elevator.isAtHeight(
+                        expectedLevel.getHeightMeters(),
+                        ElevatorConstants.POSITION_TOLERANCE_METERS);
+        return armAtTarget && elevatorAtTarget;
     }
 
     public Command waitUntilAtGoal() {
