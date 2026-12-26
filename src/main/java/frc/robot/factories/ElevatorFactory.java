@@ -5,7 +5,7 @@ import frc.robot.subsystems.elevator.Elevator.ElevatorLevel;
 import frc.robot.subsystems.superstructure.Superstructure;
 import frc.robot.subsystems.superstructure.Superstructure.Goal;
 
-public class ElevatorFactory {
+public final class ElevatorFactory {
     private ElevatorFactory(){}
     
     /**
@@ -13,7 +13,7 @@ public class ElevatorFactory {
      * bindings. Returns to DEPLOYED_IDLE when interrupted (arm stays out, rollers stop).
      *
      * @param superstructure The superstructure subsystem
-     * @return Command that maintains INTAKING state while running
+     * @return Command that maintains ELEVATOR state while running
      */
     public static Command setScoreLevelCommand(Superstructure superstructure, ElevatorLevel level) {
         /*Goal instance for various levels*/
@@ -27,7 +27,7 @@ public class ElevatorFactory {
 
         return superstructure
                 .runOnce(() -> superstructure.setGoal(goal))
-                .withName("setLevelCommand " + level);
+                .withName("setScoreLevelCommand " + level);
     }
 
     public static Command manualStowCommand(Superstructure superstructure) {
