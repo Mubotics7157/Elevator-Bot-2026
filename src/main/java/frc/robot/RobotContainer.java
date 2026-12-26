@@ -122,10 +122,18 @@ public class RobotContainer {
         controlBoard.getWantIntake().whileTrue(IntakeFactory.setIntakingCommand(superstructure));
         controlBoard.getWantOuttake().whileTrue(IntakeFactory.setOuttakingCommand(superstructure));
         controlBoard.getWantStow().whileTrue(IntakeFactory.manualStowCommand(superstructure));
-        controlBoard.getWantLevel1().onTrue(superstructure.goToGoal(Superstructure.Goal.SCORE_LEVEL_1));
-        controlBoard.getWantLevel2().onTrue(superstructure.goToGoal(Superstructure.Goal.SCORE_LEVEL_2));
-        controlBoard.getWantLevel3().onTrue(superstructure.goToGoal(Superstructure.Goal.SCORE_LEVEL_3));
-        controlBoard.getWantLevel4().onTrue(superstructure.goToGoal(Superstructure.Goal.SCORE_LEVEL_4));
+        controlBoard
+                .getWantLevel1()
+                .onTrue(superstructure.goToGoal(Superstructure.Goal.SCORE_LEVEL_1));
+        controlBoard
+                .getWantLevel2()
+                .onTrue(superstructure.goToGoal(Superstructure.Goal.SCORE_LEVEL_2));
+        controlBoard
+                .getWantLevel3()
+                .onTrue(superstructure.goToGoal(Superstructure.Goal.SCORE_LEVEL_3));
+        controlBoard
+                .getWantLevel4()
+                .onTrue(superstructure.goToGoal(Superstructure.Goal.SCORE_LEVEL_4));
     }
 
     public void resetHeading() {
