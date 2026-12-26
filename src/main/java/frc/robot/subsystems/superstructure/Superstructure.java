@@ -75,27 +75,47 @@ public class Superstructure extends SubsystemBase {
                 break;
             case SCORE_LEVEL_1:
                 intake.deployArm();
-                elevator.setLevel(ElevatorLevel.LEVEL_1);
-                intake.setRollerVelocity(
-                        -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
+                elevator.setLevel(ElevatorLevel.LEVEL_2);
+
+                if (atGoal()) {
+                    intake.setRollerVelocity(
+                            -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
+                } else {
+                    intake.setRollerVelocity(0);
+                }
                 break;
             case SCORE_LEVEL_2:
                 intake.deployArm();
                 elevator.setLevel(ElevatorLevel.LEVEL_2);
-                intake.setRollerVelocity(
-                        -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
+
+                if (atGoal()) {
+                    intake.setRollerVelocity(
+                            -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
+                } else {
+                    intake.setRollerVelocity(0);
+                }
                 break;
             case SCORE_LEVEL_3:
                 intake.deployArm();
-                elevator.setLevel(ElevatorLevel.LEVEL_3);
-                intake.setRollerVelocity(
-                        -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
+                elevator.setLevel(ElevatorLevel.LEVEL_2);
+
+                if (atGoal()) {
+                    intake.setRollerVelocity(
+                            -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
+                } else {
+                    intake.setRollerVelocity(0);
+                }
                 break;
             case SCORE_LEVEL_4:
                 intake.deployArm();
-                elevator.setLevel(ElevatorLevel.LEVEL_4);
-                intake.setRollerVelocity(
-                        -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
+                elevator.setLevel(ElevatorLevel.LEVEL_2);
+
+                if (atGoal()) {
+                    intake.setRollerVelocity(
+                            -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
+                } else {
+                    intake.setRollerVelocity(0);
+                }
                 break;
         }
 
