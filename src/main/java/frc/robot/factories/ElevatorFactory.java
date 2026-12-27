@@ -8,15 +8,8 @@ import frc.robot.subsystems.superstructure.Superstructure.Goal;
 public final class ElevatorFactory {
     private ElevatorFactory() {}
 
-    /**
-     * Command to set the superstructure to INTAKING state. Runs continuously - use with whileTrue()
-     * bindings. Returns to DEPLOYED_IDLE when interrupted (arm stays out, rollers stop).
-     *
-     * @param superstructure The superstructure subsystem
-     * @return Command that maintains ELEVATOR state while running
-     */
+    /** Creates a one-shot command that selects a superstructure scoring or stow goal. */
     public static Command setScoreLevelCommand(Superstructure superstructure, ElevatorLevel level) {
-        /*Goal instance for various levels*/
         Goal goal =
                 switch (level) {
                     case STOW -> Goal.IDLE;
