@@ -27,6 +27,7 @@ public class Superstructure extends SubsystemBase {
     private final Elevator elevator;
     private Goal currentGoal = Goal.IDLE;
     private Goal desiredGoal = Goal.IDLE;
+    private Goal goalBeforeOuttake = Goal.DEPLOYED_IDLE;
 
     public Superstructure(Intake intake, Elevator elevator) {
         this.intake = intake;
@@ -35,19 +36,7 @@ public class Superstructure extends SubsystemBase {
 
     @Override
     public void periodic() {
-        // Log current states
-        Logger.recordOutput("Superstructure/CurrentGoal", currentGoal.toString());
-        Logger.recordOutput("Superstructure/DesiredGoal", desiredGoal.toString());
-        Logger.recordOutput("Superstructure/AtGoal", atGoal());
-        Logger.recordOutput("Superstructure/GoalTransitioning", currentGoal != desiredGoal);
-        // Log mechanism states from superstructure perspective
-        Logger.recordOutput("Superstructure/IntakeArmPositionRad", intake.getArmPositionRad());
-        Logger.recordOutput(
-                "Superstructure/IntakeRollerVelocityRadPerSec",
-                intake.getRollerVelocityRadPerSec());
-        Logger.recordOutput("Superstructure/ElevatorHeightMeters", elevator.getPositionMeters());
-        Logger.recordOutput("Superstructure/ElevatorAtSetpoint", elevator.isAtSetpoint());
-
+        boolean goalTransitioning = currentGoal != desiredGoal;
         currentGoal = desiredGoal;
 
         switch (currentGoal) {
@@ -69,60 +58,44 @@ public class Superstructure extends SubsystemBase {
                 break;
             case OUTTAKING:
                 intake.deployArm();
-                elevator.setLevel(ElevatorLevel.STOW);
+                // Keep the elevator at its current level so outtaking works at STOW and L1-L4
+                elevator.setLevel(elevator.getTargetLevel());
                 intake.setRollerVelocity(
                         -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
                 break;
             case SCORE_LEVEL_1:
                 intake.deployArm();
                 elevator.setLevel(ElevatorLevel.LEVEL_1);
-
-                if (atGoal()) {
-                    intake.setRollerVelocity(
-                            -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
-                } else {
-                    intake.setRollerVelocity(0);
-                }
+                intake.setRollerVelocity(0);
                 break;
             case SCORE_LEVEL_2:
                 intake.deployArm();
                 elevator.setLevel(ElevatorLevel.LEVEL_2);
-
-                if (atGoal()) {
-                    intake.setRollerVelocity(
-                            -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
-                } else {
-                    intake.setRollerVelocity(0);
-                }
+                intake.setRollerVelocity(0);
                 break;
             case SCORE_LEVEL_3:
                 intake.deployArm();
                 elevator.setLevel(ElevatorLevel.LEVEL_3);
-
-                if (atGoal()) {
-                    intake.setRollerVelocity(
-                            -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
-                } else {
-                    intake.setRollerVelocity(0);
-                }
+                intake.setRollerVelocity(0);
                 break;
             case SCORE_LEVEL_4:
                 intake.deployArm();
                 elevator.setLevel(ElevatorLevel.LEVEL_4);
-
-                if (atGoal()) {
-                    intake.setRollerVelocity(
-                            -SuperstructureConstants.INTAKE_ROLLER_VELOCITY_RAD_PER_SEC);
-                } else {
-                    intake.setRollerVelocity(0);
-                }
+                intake.setRollerVelocity(0);
                 break;
         }
 
+        // Log superstructure and mechanism states once per loop
         Logger.recordOutput("Superstructure/CurrentGoal", currentGoal.name());
         Logger.recordOutput("Superstructure/DesiredGoal", desiredGoal.name());
         Logger.recordOutput("Superstructure/AtGoal", atGoal());
-        Logger.recordOutput("Superstructure/GoalTransitioning", currentGoal != desiredGoal);
+        Logger.recordOutput("Superstructure/GoalTransitioning", goalTransitioning);
+        Logger.recordOutput("Superstructure/IntakeArmPositionRad", intake.getArmPositionRad());
+        Logger.recordOutput(
+                "Superstructure/IntakeRollerVelocityRadPerSec",
+                intake.getRollerVelocityRadPerSec());
+        Logger.recordOutput("Superstructure/ElevatorHeightMeters", elevator.getPositionMeters());
+        Logger.recordOutput("Superstructure/ElevatorAtSetpoint", elevator.isAtSetpoint());
     }
 
     public Goal getCurrentGoal() {
@@ -134,7 +107,16 @@ public class Superstructure extends SubsystemBase {
     }
 
     public void setGoal(Goal goal) {
+        if (goal == Goal.OUTTAKING && desiredGoal != Goal.OUTTAKING) {
+            goalBeforeOuttake =
+                    (desiredGoal == Goal.IDLE) ? Goal.DEPLOYED_IDLE : desiredGoal;
+        }
         desiredGoal = goal;
+    }
+
+    /** Returns to the goal that was active before outtaking (keeping elevator at its level). */
+    public void returnFromOuttake() {
+        desiredGoal = goalBeforeOuttake;
     }
 
     public Command goToGoal(Goal goal) {
@@ -162,7 +144,8 @@ public class Superstructure extends SubsystemBase {
                 };
         ElevatorLevel expectedLevel =
                 switch (currentGoal) {
-                    case IDLE, DEPLOYED_IDLE, INTAKING, OUTTAKING -> ElevatorLevel.STOW;
+                    case IDLE, DEPLOYED_IDLE, INTAKING -> ElevatorLevel.STOW;
+                    case OUTTAKING -> elevator.getTargetLevel();
                     case SCORE_LEVEL_1 -> ElevatorLevel.LEVEL_1;
                     case SCORE_LEVEL_2 -> ElevatorLevel.LEVEL_2;
                     case SCORE_LEVEL_3 -> ElevatorLevel.LEVEL_3;
