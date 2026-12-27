@@ -75,7 +75,7 @@ public class Superstructure extends SubsystemBase {
                 break;
             case SCORE_LEVEL_1:
                 intake.deployArm();
-                elevator.setLevel(ElevatorLevel.LEVEL_2);
+                elevator.setLevel(ElevatorLevel.LEVEL_1);
 
                 if (atGoal()) {
                     intake.setRollerVelocity(
@@ -97,7 +97,7 @@ public class Superstructure extends SubsystemBase {
                 break;
             case SCORE_LEVEL_3:
                 intake.deployArm();
-                elevator.setLevel(ElevatorLevel.LEVEL_2);
+                elevator.setLevel(ElevatorLevel.LEVEL_3);
 
                 if (atGoal()) {
                     intake.setRollerVelocity(
@@ -108,7 +108,7 @@ public class Superstructure extends SubsystemBase {
                 break;
             case SCORE_LEVEL_4:
                 intake.deployArm();
-                elevator.setLevel(ElevatorLevel.LEVEL_2);
+                elevator.setLevel(ElevatorLevel.LEVEL_4);
 
                 if (atGoal()) {
                     intake.setRollerVelocity(
