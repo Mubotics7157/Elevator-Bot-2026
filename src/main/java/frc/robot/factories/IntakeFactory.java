@@ -40,7 +40,7 @@ public final class IntakeFactory {
         return superstructure
                 .startEnd(
                         () -> superstructure.setGoal(Goal.OUTTAKING),
-                        () -> superstructure.setGoal(Goal.DEPLOYED_IDLE))
+                        superstructure::returnFromOuttake)
                 .withName("setOuttakingCommand");
     }
 

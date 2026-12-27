@@ -115,7 +115,7 @@ public class Superstructure extends SubsystemBase {
 
     /** Returns to the goal that was active before outtaking (keeping elevator at its level). */
     public void returnFromOuttake() {
-        desiredGoal = goalBeforeOuttake;
+        setGoal(goalBeforeOuttake);
     }
 
     public Command goToGoal(Goal goal) {
