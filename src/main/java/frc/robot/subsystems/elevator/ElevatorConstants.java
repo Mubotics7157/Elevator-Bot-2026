@@ -42,14 +42,15 @@ public final class ElevatorConstants {
     public static final double MOTOR_ROTATIONS_PER_METER = GEAR_RATIO / METERS_PER_DRUM_ROTATION;
 
     // ==================== Soft Limits & Tolerances (meters) ====================
-    public static final double MIN_HEIGHT_METERS = 0.0; // Bottom hard stop
+    public static final double MIN_HEIGHT_METERS = 0.0; // TODO: calibrate encoder zero at bottom.
     public static final double MAX_HEIGHT_METERS = 1.60; // TODO: measure max safe travel.
     public static final double POSITION_TOLERANCE_METERS =
-            0.02; // 2 cm tolerance for "at setpoint" detection.
+            0.02; // 2 cm; TODO: tune at-goal tolerance against repeatability.
 
     // ==================== Level Setpoints (meters) ====================
     public static final LoggedTunableNumber STOW_HEIGHT_METERS =
-            new LoggedTunableNumber("Elevator/Heights/StowMeters", 0.0);
+            new LoggedTunableNumber(
+                    "Elevator/Heights/StowMeters", 0.0); // TODO: calibrate safe stow height.
     public static final LoggedTunableNumber L1_HEIGHT_METERS =
             new LoggedTunableNumber("Elevator/Heights/L1Meters", 0.30); // TODO: tune on robot.
     public static final LoggedTunableNumber L2_HEIGHT_METERS =
@@ -62,35 +63,44 @@ public final class ElevatorConstants {
     // ==================== Current Limits (Amps) ====================
     public static final double STATOR_CURRENT_LIMIT =
             60.0; // TODO: validate against motor and mechanism load.
-    public static final double SUPPLY_CURRENT_LIMIT = 40.0;
+    public static final double SUPPLY_CURRENT_LIMIT =
+            40.0; // TODO: validate against battery draw and breaker limits.
 
     // ==================== PID & Feedforward Gains (Slot 0) ====================
     // Uses GravityTypeValue.Elevator_Static in ElevatorIOReal because gravity is constant.
     public static final LoggedTunableNumber KS =
-            new LoggedTunableNumber("Elevator/kS", 0.0); // Static friction feedforward (V)
+            new LoggedTunableNumber(
+                    "Elevator/kS", 0.0); // TODO: tune static friction feedforward (V).
     public static final LoggedTunableNumber KV =
-            new LoggedTunableNumber("Elevator/kV", 0.0); // Velocity feedforward (V / (m/s))
+            new LoggedTunableNumber(
+                    "Elevator/kV", 0.0); // TODO: tune velocity feedforward (V / (m/s)).
     public static final LoggedTunableNumber KA =
-            new LoggedTunableNumber("Elevator/kA", 0.0); // Acceleration feedforward (V / (m/s^2))
+            new LoggedTunableNumber(
+                    "Elevator/kA", 0.0); // TODO: tune acceleration feedforward (V / (m/s^2)).
     public static final LoggedTunableNumber KG =
-            new LoggedTunableNumber("Elevator/kG", 0.35); // Gravity hold feedforward (V)
+            new LoggedTunableNumber(
+                    "Elevator/kG", 0.35); // TODO: tune gravity hold feedforward (V).
     public static final LoggedTunableNumber KP =
-            new LoggedTunableNumber("Elevator/kP", 20.0); // Proportional gain (V / m)
+            new LoggedTunableNumber("Elevator/kP", 20.0); // TODO: tune proportional gain (V / m).
     public static final LoggedTunableNumber KI =
-            new LoggedTunableNumber("Elevator/kI", 0.0); // Integral gain
+            new LoggedTunableNumber("Elevator/kI", 0.0); // TODO: tune integral gain if needed.
     public static final LoggedTunableNumber KD =
-            new LoggedTunableNumber("Elevator/kD", 0.5); // Derivative gain (V / (m/s))
+            new LoggedTunableNumber("Elevator/kD", 0.5); // TODO: tune derivative gain (V / (m/s)).
 
     // ==================== Motion Magic Parameters ====================
     public static final LoggedTunableNumber MOTION_MAGIC_CRUISE_VELOCITY =
-            new LoggedTunableNumber("Elevator/MMCruiseVel", 1.5); // Max speed (m/s)
+            new LoggedTunableNumber(
+                    "Elevator/MMCruiseVel", 1.5); // TODO: tune safe max speed (m/s).
     public static final LoggedTunableNumber MOTION_MAGIC_ACCELERATION =
-            new LoggedTunableNumber("Elevator/MMAccel", 3.0); // Max acceleration (m/s^2)
+            new LoggedTunableNumber(
+                    "Elevator/MMAccel", 3.0); // TODO: tune safe acceleration (m/s^2).
     public static final LoggedTunableNumber MOTION_MAGIC_JERK =
-            new LoggedTunableNumber("Elevator/MMJerk", 0.0); // Max jerk (m/s^3); 0 = trapezoidal
+            new LoggedTunableNumber(
+                    "Elevator/MMJerk", 0.0); // TODO: tune jerk (m/s^3); 0 = trapezoidal.
 
     // ==================== Status Signal Update Frequency ====================
-    public static final double STATUS_SIGNAL_UPDATE_FREQUENCY = 50.0; // Hz
+    public static final double STATUS_SIGNAL_UPDATE_FREQUENCY =
+            50.0; // Hz; TODO: verify telemetry rate and CAN utilization.
 
     /** Checks if any PID, feedforward, or Motion Magic tunable value has changed. */
     public static boolean hasAnyPIDChanged() {
