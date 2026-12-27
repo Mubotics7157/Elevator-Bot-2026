@@ -1,66 +1,69 @@
-# FRC Robot Code Template
+# Elevator Bot 2026
 
-This repository is a reusable WPILib command-based robot-code base. It keeps the logging, replay, swerve drive, vision, simulation, dashboard, controller, and path-following infrastructure while leaving robot mechanisms and autonomous routines for the next robot.
+WPILib command-based robot code for a swerve-drive robot with a two-motor multistage elevator and an intake/scoring assembly mounted on the elevator. The intake pivots between stowed and deployed positions and has two roller motors, one on each side.
 
-## Included framework
+The repository includes real-robot and simulation IO for the drivetrain, elevator, and intake. AdvantageKit records subsystem inputs and outputs. The project also retains vision and autonomous infrastructure, but it does not include a game-specific autonomous routine.
 
-- **AdvantageKit** logging and replay, with structured subsystem inputs and real/simulation IO interfaces.
-- **Swerve drivetrain** with Phoenix 6 hardware IO, MapleSim simulation IO, odometry, vision fusion, and heading-hold driver control.
-- **Vision pipeline** with Limelight hardware and PhotonVision simulation implementations, pose filtering, and timestamped state history.
-- **Autonomous tools** for Choreo trajectory loading/following, PathPlanner pathfinding, drive characterization, and a dashboard auto chooser.
-- **Reusable utilities** including controller simulation, tunable numbers, command helpers, motor IO abstractions, geometry helpers, and time-interpolated state buffers.
-- **Dashboard and telemetry** for robot status, field pose, drive measurements, and vision status.
+## Robot controls
 
-Robot mechanism subsystems, game-piece simulation, game-specific field zones, custom robot models/layouts, and the previous robot's autonomous paths have been removed. Add those back as the new design is ready.
+The default driver controller is an Xbox controller on port 0 (`Constants.kDriveGamepadPort`). The current bindings are:
 
-## Customize before running on the new robot
+| Input | Action |
+| --- | --- |
+| Left stick | Field-relative translation |
+| Right stick X | Rotation / heading control |
+| Left bumper (hold) | Deploy intake and run rollers inward; elevator returns to stow |
+| Right bumper (hold) | Run rollers outward; releasing returns to the previous goal |
+| B (hold) | Stow intake and elevator |
+| D-pad down / left / right / up | Select scoring levels 1 / 2 / 3 / 4 |
+| X | Reset gyro heading (with Start released) |
+| Start (hold) | X-wheel drive lock |
 
-The retained hardware and field configuration files still contain example values and must be updated:
+Selecting a scoring level deploys the intake and moves the elevator to that level with the rollers stopped. Outtake temporarily runs the rollers outward and restores the selected goal when released.
 
-1. **Drivetrain hardware and tuning:** `src/main/java/frc/robot/subsystems/drive/TunerConstants.java` contains Phoenix 6 device IDs, module geometry, offsets, motor choices, and gains. `DriveConstants.java` contains speed and heading-controller limits. `Constants.java` contains robot mass and bumper dimensions used by simulation and path planning.
-2. **Vision:** `subsystems/vision/VisionConstants.java` contains camera names and robot-to-camera transforms. Update it for the cameras and mounting locations on the new chassis; the AdvantageScope camera config is generated from this file.
-3. **Field and paths:** `src/main/deploy/apriltags/` and `src/main/deploy/pathplanner/navgrid.json` are field/year data. Replace them if the new robot uses a different field. Update `pathplanner/settings.json` with the robot's module and motion configuration. Add new Choreo trajectories under `src/main/deploy/choreo/` when creating autos.
-4. **Driver controls:** `controlboard/` provides Xbox mappings for drive axes, gyro reset, and X-wheel lock. Change `GamepadDriveControlBoard` and `GamepadButtonControlBoard` to match the team's controls.
-5. **Robot wiring and autos:** `RobotContainer` is the composition root for subsystem construction and bindings. Add new subsystem IO implementations, subsystem classes, commands, bindings, and autonomous routines there or in their existing package locations.
-6. **Robot visualization:** add the new AdvantageScope robot model under `ascopeAssets/Robot/` and adjust its component and camera config after the robot geometry is known.
+## Architecture
 
-The default autonomous option is **Do Nothing**. The chooser also exposes drivetrain wheel-radius, feedforward, and SysId characterization commands, plus vision calibration. Generic trajectory/pathfinding utilities are available to build new autos, but no game-specific auto is selected by default.
+`RobotContainer` constructs the subsystems and binds controller inputs. Mechanisms follow an IO boundary so their control logic can run against hardware or simulation implementations:
 
-## Project layout
+- `subsystems/drive/` — Phoenix 6 swerve drivetrain and simulation integration.
+- `subsystems/elevator/` — elevator presets, two TalonFX motors (leader and follower), soft limits, Motion Magic control, telemetry, and `ElevatorSim`.
+- `subsystems/intake/` — pivot and roller control, each with a leader and follower motor, plus simulation.
+- `subsystems/superstructure/` — coordinates elevator height, intake angle, and roller behavior.
+- `subsystems/vision/` — Limelight hardware and PhotonVision simulation implementations.
+- `controlboard/` — controller interfaces and current Xbox mapping.
+- `auto/` and `commands/` — reusable autonomous, drive, alignment, and calibration infrastructure.
 
-```text
-src/main/java/frc/robot/
-  auto/          Trajectory helpers and autonomous mode chooser
-  commands/      Drive, pose alignment, and vision calibration commands
-  controlboard/  Driver input interfaces and Xbox mappings
-  dashboard/    Elastic/Shuffleboard status and tunable values
-  factories/    Generic autonomous command factory
-  lib/          Reusable motor, command, geometry, time, and zone utilities
-  simulation/   Simulated drivetrain state
-  subsystems/
-    drive/      Swerve drivetrain and hardware/simulation IO
-    vision/     Vision processing and hardware/simulation IO
-  util/         Logging, timing, and dashboard helpers
-src/main/deploy/
-  apriltags/    AprilTag field layouts
-  pathplanner/  PathPlanner robot settings and navigation grid
-```
+## Hardware configuration and bring-up
+
+**This code has not been validated on the assembled robot and is not ready for competition until the hardware configuration and mechanism calibration below are verified.** Several values remain examples or have TODOs. In particular:
+
+1. Replace and verify drivetrain CAN IDs, CAN bus, module locations, encoder offsets, motor and encoder direction, gearing, wheel radius, gains, current limits, and speed limits in `subsystems/drive/TunerConstants.java` and `DriveConstants.java`.
+2. Replace the example robot mass, moment of inertia, center-of-gravity height, bumper dimensions, and drive motor count in `Constants.java` with measured values.
+3. Verify elevator and intake CAN IDs, bus names, gear ratios, stage multiplier, drum radius, follower directions, and motor inversion against the actual wiring and mechanism.
+4. Establish reliable elevator and intake encoder zeroing before enabling closed-loop motion. The code exposes encoder reset methods, but it does not perform automatic homing at startup or define a limit-switch/absolute-sensor homing path.
+5. With the robot safely supported and outputs limited, verify motor direction, sensor direction, current limits, soft limits, maximum travel, scoring heights, pivot endpoints, and motion profiles. Tune gains and roller speed on the robot.
+6. Confirm controller bindings, disabled behavior, brownout behavior, and emergency stop behavior with the assembled robot and driver station.
+
+Do not rely on software soft limits until sensor zero and direction have been verified. Elevator height presets and intake positions are in `subsystems/elevator/ElevatorConstants.java` and `subsystems/intake/IntakeConstants.java`; their TODOs identify values that need robot-side verification or tuning.
+
+Vision camera names and transforms are in `subsystems/vision/VisionConstants.java`. The AdvantageScope camera configuration is generated from those values. The AprilTag layouts and PathPlanner settings under `src/main/deploy/` are field-specific and should be checked for the season and robot configuration.
 
 ## Build and development
 
-Requires WPILib 2026 and Java 17 or newer. Formatting uses Spotless with Google Java Format (AOSP style).
+Requires WPILib 2026 and Java 17 or newer. The project uses GradleRIO and Spotless with Google Java Format (AOSP style).
 
 ```bash
-./gradlew build
+./gradlew compileJava
+./gradlew spotlessCheck
+./gradlew test
+./gradlew spotlessApply
 ./gradlew deploy
 ./gradlew simulateJava
 ./gradlew simulateJavaRelease -Preplay
-./gradlew test
-./gradlew spotlessApply
 ```
+
+At the time of this README update, `compileJava` and Spotless pass. Gradle reports `test` as `NO-SOURCE`; automated tests have not been added. A successful build does not verify CAN wiring, encoder zero, motor directions, mechanism limits, or real-robot tuning.
 
 ## Libraries
 
 WPILib command framework, AdvantageKit, Phoenix 6, PathPlannerLib, ChoreoLib, PhotonVision, and MapleSim are managed through GradleRIO and `vendordeps/`.
-
-The project retains reusable drivetrain and utility code derived from Team 254 and Mechanical Advantage open-source robot projects. See the source-file license headers for their individual terms.
