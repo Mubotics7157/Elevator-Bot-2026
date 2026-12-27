@@ -6,8 +6,8 @@ import frc.robot.subsystems.superstructure.Superstructure;
 import frc.robot.subsystems.superstructure.Superstructure.Goal;
 
 public final class ElevatorFactory {
-    private ElevatorFactory(){}
-    
+    private ElevatorFactory() {}
+
     /**
      * Command to set the superstructure to INTAKING state. Runs continuously - use with whileTrue()
      * bindings. Returns to DEPLOYED_IDLE when interrupted (arm stays out, rollers stop).
@@ -17,13 +17,14 @@ public final class ElevatorFactory {
      */
     public static Command setScoreLevelCommand(Superstructure superstructure, ElevatorLevel level) {
         /*Goal instance for various levels*/
-        Goal goal = switch (level) {
-            case STOW -> Goal.IDLE;
-            case LEVEL_1 -> Goal.SCORE_LEVEL_1;
-            case LEVEL_2 -> Goal.SCORE_LEVEL_2;
-            case LEVEL_3 -> Goal.SCORE_LEVEL_3;
-            case LEVEL_4 -> Goal.SCORE_LEVEL_4;
-        };
+        Goal goal =
+                switch (level) {
+                    case STOW -> Goal.IDLE;
+                    case LEVEL_1 -> Goal.SCORE_LEVEL_1;
+                    case LEVEL_2 -> Goal.SCORE_LEVEL_2;
+                    case LEVEL_3 -> Goal.SCORE_LEVEL_3;
+                    case LEVEL_4 -> Goal.SCORE_LEVEL_4;
+                };
 
         return superstructure
                 .runOnce(() -> superstructure.setGoal(goal))
@@ -37,7 +38,4 @@ public final class ElevatorFactory {
                         () -> superstructure.setGoal(Goal.IDLE))
                 .withName("manualStowCommand");
     }
-
-    
-    
 }

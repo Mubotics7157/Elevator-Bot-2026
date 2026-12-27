@@ -108,8 +108,7 @@ public class Superstructure extends SubsystemBase {
 
     public void setGoal(Goal goal) {
         if (goal == Goal.OUTTAKING && desiredGoal != Goal.OUTTAKING) {
-            goalBeforeOuttake =
-                    (desiredGoal == Goal.IDLE) ? Goal.DEPLOYED_IDLE : desiredGoal;
+            goalBeforeOuttake = (desiredGoal == Goal.IDLE) ? Goal.DEPLOYED_IDLE : desiredGoal;
         }
         desiredGoal = goal;
     }
