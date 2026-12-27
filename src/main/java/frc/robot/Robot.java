@@ -185,6 +185,15 @@ public class Robot extends LoggedRobot {
         Optional<Pose2d> startingPose = robotContainer.getAutoModeSelector().getStartingPose();
         startingPose.ifPresent(robotContainer.getDriveSubsystem()::resetOdometry);
 
+        // Prevent a late alliance update from overwriting the autonomous starting rotation.
+        if (!startupHeadingInitialized) {
+            if (startingPose.isEmpty() && DriverStation.getAlliance().isPresent()) {
+                robotContainer.resetHeading();
+            }
+            startupHeadingInitialized = true;
+            Logger.recordOutput("Drive/StartupHeadingInitialized", true);
+        }
+
         // The command was pre-built during disabledPeriodic — just schedule it
         if (autonomousCommand != null) {
             CommandScheduler.getInstance().schedule(autonomousCommand);
